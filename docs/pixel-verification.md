@@ -12,7 +12,7 @@ uv run python tools/screenshot.py           # build/morseboy1.gb -> screenshots/
 | File | Shows |
 | --- | --- |
 | `morseboy1_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `morseboy1` at row 10 and `press start` at row 12 |
-| `morseboy1_menu.png` | main menu (`ref` / `quiz` / `level` / `send`), selection on `ref` |
+| `morseboy1_menu.png` | main menu (`ref` / `quiz` / `level` / `send` / `txquiz`), selection on `ref` |
 | `morseboy1_quiz_l1.png` | level-1 quiz: `lv 1  score 0/0`, `new KM`, the K/M options in one centered row |
 | `morseboy1_quiz_correct.png` | right answer: inverted `CORRECT` box |
 | `morseboy1_quiz_wrong.png` | wrong answer: inverted `WRONG, IT WAS X` box |
@@ -23,10 +23,18 @@ uv run python tools/screenshot.py           # build/morseboy1.gb -> screenshots/
 | `morseboy1_quiz_all26.png` | promotion into level 25 (last letter X): inverted `ALL 26 LEARNED` box |
 | `morseboy1_ref_a.png` | reference screen, letter A with its Morse code |
 | `morseboy1_send_sos.png` | send screen after keying `SOS` on A: the decoded letter `S` with its code `. . .` centred, and the received line `SOS` |
+| `morseboy1_menu_txquiz.png` | main menu with the `txquiz` item selected |
+| `morseboy1_txquiz_prompt.png` | transmit quiz prompt: `lv N  score 0/0`, `new X`, the target letter centred on row 4, and no Morse or feedback box |
+| `morseboy1_txquiz_keying.png` | transmit quiz mid-letter: the first element of the shown letter keyed, shown only as a dot/dash on row 5 — no decoded-letter preview (row 7 empty) |
+| `morseboy1_txquiz_correct.png` | transmit quiz after keying the shown letter: inverted `CORRECT` box |
+| `morseboy1_txquiz_wrong.png` | transmit quiz after keying a different letter from the set: inverted `WRONG, SENT X` box |
 
 The script drives a scripted answer sequence (all right except one, then
 right again until a promotion, navigation through the level screen, and a
-10-of-10 run at level 24 for the `ALL 26 LEARNED` box).
+10-of-10 run at level 24 for the `ALL 26 LEARNED` box), then the transmit
+quiz: a prompt, a mid-letter keying capture, and `CORRECT` / `WRONG, SENT X`
+boxes after keying the shown and a wrong letter (reading the live target
+from `tx.answer` in WRAM, as with the listen quiz).
 
 ## Deterministic quiz letters
 
