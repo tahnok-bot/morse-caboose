@@ -8,3 +8,4 @@ GBDK-2020 Game Boy (DMG-only, single-bank 32 KB ROM) project.
    GBDK-2020 docs in `docs/references/gbdk/`; for API signatures grep the
    installed headers (`$GBDK_ROOT/include`, default `~/gbdk-2020`) or see
    https://gbdk.org/docs/api/.
+5. Include your model name in every commit message (e.g. as a footer) so the authoring model is identifiable.
