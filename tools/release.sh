@@ -5,7 +5,7 @@
 # Usage: tools/release.sh [tag] [release name]
 #
 #   tag           tag for the release; default g<short-sha> (e.g. g0a98d63)
-#   release name  display name; default "morseboy1 <tag>"
+#   release name  display name; default "morse caboose <tag>"
 #
 # Env:
 #   GITEA_URL     Gitea base URL   (default http://10.66.0.1:3000)
@@ -46,8 +46,8 @@ ROM=build/morseboy1.gb
 SHA=$(git rev-parse HEAD)
 SHORT=$(git rev-parse --short HEAD)
 TAG=${1:-g$SHORT}
-NAME=${2:-morseboy1 $TAG}
-BODY="morseboy1 ROM for ${SHA} (DMG-only, 32 KB).
+NAME=${2:-morse caboose $TAG}
+BODY="morse caboose ROM for ${SHA} (DMG-only, 32 KB).
 
 Built from \`src/main.c\` with GBDK-2020; smoke-tested with mGBA headless.
 Run \`make check\` before building your own copy."

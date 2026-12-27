@@ -11,12 +11,12 @@ post-link header step patches, and what the final ROM map looks like.
    automatically. (The platform flag selects sm83/GB; verified that the
    older `-Wa-l -Wl-m -Wl-j` extra only emitted a `.noi` symbol file and
    did not change the ROM bytes.)
-2. `uv run python tools/fix_header.py build/morseboy1.gb morseboy1`
+2. `uv run python tools/fix_header.py build/morseboy1.gb MORSE CABOOSE`
    — post-link header completion (this machine has no rgbfix; GBDK leaves
    part of the header to the user). Patches in place, size-preserving:
      - verifies/patches the 48-byte Nintendo logo at `0x104..0x133`
        (GBDK already links the correct one — byte-identical to rgbfix's)
-     - writes the 11-char title `morseboy1` (null-padded) at `0x134`
+     - writes the title `MORSE CABOOSE` (null-padded, up to 15 chars) at `0x134`
      - sets the CGB flag at `0x143` to `0x00` (DMG-only)
      - recomputes the header checksum at `0x14D` using rgbfix's formula
        (`sum = 0; for i in 0x134..0x14C: sum -= byte + 1`)
@@ -57,7 +57,7 @@ semantics.
 The layout mGBA and rgbfix use — note the CGB flag is at 0x0143:
 
 ```
-0x0134-0x0142  title (15 B region; 11-char DMG title, null-padded)
+0x0134-0x0142  title (15 B region; up to 15 chars, null-padded)
 0x0143         CGB flag: $00 = DMG only (this ROM)
 0x0144-0x0145  new licensee code
 0x0146         SGB flag

@@ -1,4 +1,4 @@
-# morseboy1
+# Morse caboose
 
 A tiny **Game Boy (DMG)** starter project: single-bank 32 KB ROM, written in
 **C** with [GBDK-2020](https://github.com/gbdk-2020/gbdk-2020) (v4.5.0),
@@ -8,7 +8,7 @@ browser via [mGBA WASM](https://github.com/thenick775/mgba/tree/feature/wasm).
 The ROM targets DMG only (CGB flag `$00` in the header, no CGB/palette code).
 The start screen is a pixel-art vintage radio — the program's namesake, with
 the SOS pattern drawn as dots-and-dashes on its frequency dial — above the
-`morseboy1` title and a blinking `press start` prompt. The art is generated
+`Morse caboose` title and a blinking `press start` prompt. The art is generated
 by `tools/make_splash_art.py` (→ `assets/splash_radio.png`) and converted to
 tiles by GBDK's `png2asset` at build time. The sounds are the Morse
 playback of letters (the listen quiz's letter plays, and the reference screen's
@@ -58,7 +58,7 @@ Keys: `Z`/`X` = B/A, `Enter` = Start, `Shift` = Select, arrows = d-pad, `P` = pa
 
 | Screen | Shows | Keys |
 | --- | --- | --- |
-| Start | pixel-art radio (SOS as dots-and-dashes on its dial) with `morseboy1` below and a blinking `press start` | `Start` → menu |
+| Start | pixel-art radio (SOS as dots-and-dashes on its dial) with `Morse caboose` below and a blinking `press start` | `Start` → menu |
 | Menu | list of `ref` / `rxquiz` / `level` / `send` / `txquiz`; `>` marks the selection (starts on `ref`) | `Up`/`Down` move, `A` opens the selected mode, `B` does nothing (the welcome screen is one-way) |
 | Reference | one letter A..Z with its Morse code, `n/26` counter | `Left`/`Right` cycle (hold to repeat), `B` → menu |
 | Listen quiz | `lv N  score C/T` (correct/seen, all levels), `new X` (the level's newest letter), a 2x2 grid of four letters for set ≥ 4, one centered row for set 2–3, `>` marks the selection | on entry and after each answer a random letter's Morse code is played; `Left`/`Right`/`Up`/`Down` move the selection, `A` answers, `Start` replays the current letter, `B` → menu |

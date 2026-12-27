@@ -1,4 +1,4 @@
-# morseboy1 — Game Boy (DMG) demo built with GBDK-2020 (C)
+# morse caboose — Game Boy (DMG) demo built with GBDK-2020 (C)
 #
 # Targets:
 #   make        build the ROM          -> build/morseboy1.gb
@@ -11,6 +11,11 @@
 # GBDK is installed at ~/gbdk-2020 by default; override with GBDK_ROOT=...
 
 NAME      := morseboy1
+# ROM header title — the game's name. The DMG title field (0x134-0x142)
+# holds up to 15 chars; the 11-char limit only applies where the
+# manufacturer code overlaps (newer cartridges), which this DMG-only
+# ROM does not use.
+GAME_TITLE := MORSE CABOOSE
 BUILD     := build
 ROM       := $(BUILD)/$(NAME).gb
 TOOLS     := tools
@@ -56,7 +61,7 @@ $(ROM): $(CSOURCES) src/splash_radio.c | $(BUILD)
 	$(LCC) $(LCCFLAGS) -o $@ $(CSOURCES) src/splash_radio.c
 	# GBDK's link step leaves the DMG header incomplete; patch logo, flag,
 	# title and checksums so the ROM boots on real hardware (rgbfix's job).
-	$(UV) run python tools/fix_header.py $@ $(NAME)
+	$(UV) run python tools/fix_header.py $@ "$(GAME_TITLE)"
 
 test: rom
 	# run the ROM for a couple of seconds; mGBA exits non-zero on invalid ROMs,

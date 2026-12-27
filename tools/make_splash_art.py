@@ -148,9 +148,10 @@ def save_preview(path):
     for y in range(H):
         for x in range(W):
             screen[16 + y][40 + x] = g[y][x]
-    # Rough text blocks (9-char title at row 10, 11-char prompt at row 12).
+    # Rough text blocks (13-char title at row 10 col 3, 11-char prompt
+    # at row 12 col 4; ~7 px per char).
     for y in range(80, 88):
-        for x in range(40, 40 + 63):
+        for x in range(24, 24 + 91):
             screen[y][x] = BLACK
     for y in range(96, 104):
         for x in range(32, 32 + 80):

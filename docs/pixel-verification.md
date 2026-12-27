@@ -11,7 +11,7 @@ uv run python tools/screenshot.py           # build/morseboy1.gb -> screenshots/
 
 | File | Shows |
 | --- | --- |
-| `morseboy1_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `morseboy1` at row 10 and `press start` at row 12 |
+| `morseboy1_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `Morse caboose` at row 10 and `press start` at row 12 |
 | `morseboy1_menu.png` | main menu (`ref` / `rxquiz` / `level` / `send` / `txquiz`), selection on `ref` |
 | `morseboy1_quiz_l1.png` | level-1 quiz: `lv 1  score 0/0`, `new KM`, the K/M options in one centered row |
 | `morseboy1_quiz_correct.png` | right answer: inverted `CORRECT` box |

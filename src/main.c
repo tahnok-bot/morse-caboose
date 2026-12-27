@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* morseboy1 — minimal Game Boy (DMG) demo built with GBDK-2020.
+/* morse caboose — minimal Game Boy (DMG) demo built with GBDK-2020.
  *
  * Six screens:
  *
  *   Splash screen (SCREEN_SPLASH): a pixel-art vintage radio (10x7
  *   tiles of generated art, see the splash-art block below) with the
- *   title "morseboy1" beneath it and a blinking "press start" prompt.
+ *   title "Morse caboose" beneath it and a blinking "press start" prompt.
  *   It is the launch screen (old-game style): shown once at boot,
  *   press start to enter the menu. There is no back navigation from
  *   the menu to this screen. The radio's dial carries the namesake:
@@ -166,14 +166,14 @@ static const char *const MENU_LABELS[MENU_ITEMS] = {
 };
 
 /* Splash screen: the radio art at tile-map (5,2)-(14,8), the title on
- * row 10 (centered on the radio's width), the prompt on row 12. The
+ * row 10 (centered on the screen), the prompt on row 12. The
  * prompt is redrawn in place by the main loop's blink (see below). */
 static void draw_splash(void) {
     cls();
     set_bkg_data(SPLASH_TILE_BASE, SPLASH_TILES, splash_radio_tiles);
     set_bkg_based_tiles(5, 2, 10, 7, splash_radio_map, SPLASH_TILE_BASE);
-    gotoxy(5, 10);
-    printf("morseboy1");
+    gotoxy(3, 10);
+    printf("Morse caboose");
     gotoxy(4, 12);
     printf("press start");
 }

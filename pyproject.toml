@@ -1,7 +1,7 @@
 [project]
 name = "morseboy1-tools"
 version = "0.1.0"
-description = "Python tooling for morseboy1 (PyBoy pixel/sound checks, ROM header fixing)"
+description = "Python tooling for the Morse caboose ROM (PyBoy pixel/sound checks, ROM header fixing)"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11"
 dependencies = [
