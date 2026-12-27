@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-test_txquiz.py — end-to-end test of the transmit quiz (SCREEN_TXQUIZ).
+test_txquiz.py — end-to-end test of the send quiz (SCREEN_TXQUIZ).
 
-Boots the ROM, navigates to the transmit quiz (Start -> menu, down x4,
+Boots the ROM, navigates to the send quiz (Start -> menu, down x4,
 A), and exercises it with generated Morse keyed on A:
 
   1. entry is clean: idle keyer, empty buffer, no feedback, level from
@@ -109,7 +109,7 @@ def feedback_text():
 
 
 def key_morse(text, wpm=12.0, settle=30):
-    """Key `text` into the transmit quiz as generated Morse on A. The
+    """Key `text` into the send quiz as generated Morse on A. The
     settle ticks let the last letter's letter-gap timer fire and judge
     the attempt (the generator's trailing gap is intra-letter-sized,
     too short to decode on its own)."""
@@ -214,7 +214,7 @@ for _ in range(300):
     pb.tick(1)
 tick(10)
 
-# Navigate to the transmit quiz: Start -> menu (sel 0 "ref"), down x4
+# Navigate to the send quiz: Start -> menu (sel 0 "ref"), down x4
 # -> "txquiz", A opens it.
 tap("start")
 for _ in range(4):
@@ -352,7 +352,7 @@ pb.button_release("A")
 tick(6)
 s_b = np.concatenate(collect_frames(15))
 check("B silences the keyer", peak(s_b) == 0, f"peak={peak(s_b)}")
-# Re-enter the transmit quiz (menu selection is still on "txquiz"):
+# Re-enter the send quiz (menu selection is still on "txquiz"):
 # the screen resets to the level screen's choice.
 tap("a")
 tick(10)

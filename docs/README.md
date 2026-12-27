@@ -5,7 +5,7 @@ This folder holds the deeper details.
 
 | Doc | Contents |
 | --- | --- |
-| [koch-quiz-spec.md](koch-quiz-spec.md) | Koch learning quiz: letter order, question generation, promotion window, level screen, screens and controls |
+| [koch-quiz-spec.md](koch-quiz-spec.md) | Koch listen quiz: letter order, question generation, promotion window, level screen, screens and controls |
 | [build-pipeline.md](build-pipeline.md) | lcc build step, post-link header completion, DMG/runtime notes, ROM map and cartridge header layout |
 | [pixel-verification.md](pixel-verification.md) | PyBoy screenshot workflow, screenshot list, DMG palette order, verified 16-byte tile format |
 | [sound.md](sound.md) | APU Morse playback implementation (NR12–NR14, NR50–NR52) and headless audio checks |

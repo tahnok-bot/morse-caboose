@@ -13,7 +13,7 @@ Usage:
 
 Defaults: build/morseboy1.gb, "SOS", 12 WPM.
 
-The ROM plays its own Morse only on the ref/quiz screens via Start; here we
+The ROM plays its own Morse only on the ref/rxquiz screens via Start; here we
 drive A directly on the splash screen. Note the keyer tone lives only on
 the send screen, so the keyed presses make no sound here; the send screen's
 decoder consumes the same A pattern in tools/test_send.py.

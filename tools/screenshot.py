@@ -11,7 +11,7 @@ Defaults: build/morseboy1.gb -> screenshots/
 Outputs (names prefixed with the ROM stem, e.g. morseboy1):
   _welcome.png       splash launch screen (pixel-art radio + title), as
                      drawn by the ROM at start
-  _menu.png          main menu (Start from welcome), items ref/quiz/level/send/txquiz
+  _menu.png          main menu (Start from welcome), items ref/rxquiz/level/send/txquiz
   _quiz_l1.png       Koch quiz, level 1: "lv 1", "new KM", two options
   _quiz_l2.png       Koch quiz, level 2: three options in one row
   _quiz_l4.png       Koch quiz, level 4: the 2x2 grid (four options)
@@ -27,14 +27,14 @@ Outputs (names prefixed with the ROM stem, e.g. morseboy1):
                      generated Morse on A: element row cleared, last letter
                      S with its code under it, received line "SOS"
   _menu_txquiz.png   main menu with the txquiz item selected
-  _txquiz_prompt.png transmit quiz prompt: level/score line, target letter
+  _txquiz_prompt.png send quiz prompt: level/score line, target letter
                      on row 4, no Morse and no feedback box
-  _txquiz_keying.png transmit quiz mid-letter: first element keyed, shown
+  _txquiz_keying.png send quiz mid-letter: first element keyed, shown
                      as a dot/dash on row 5 only (no decoded-letter
                      preview, row 7 empty)
-  _txquiz_correct.png transmit quiz feedback box reading "CORRECT" after
+  _txquiz_correct.png send quiz feedback box reading "CORRECT" after
                      keying the shown letter
-  _txquiz_wrong.png  transmit quiz feedback box reading "WRONG, SENT X"
+  _txquiz_wrong.png  send quiz feedback box reading "WRONG, SENT X"
                      after keying a different letter from the set
   _send_error.png    send screen mid-'?' flash: four dashes with no exact
                      match overflow the element buffer and force-decode to
@@ -45,16 +45,16 @@ Outputs (names prefixed with the ROM stem, e.g. morseboy1):
                      line, so the flash's trailing padding space used to
                      leave a stray solid-black tile at the left edge)
 
-The quiz is the Koch-method quiz (docs/koch-quiz-spec.md): questions are
+The listen quiz is the Koch-method quiz (docs/koch-quiz-spec.md): questions are
 drawn from the level's letter set, and 9 of the last 10 right promotes a
 level (the box then reads "LEVEL UP: ADD X", or "ALL 26 LEARNED" once,
 when the last letter X completes the alphabet). The captures are driven
-by reading the ROM's quiz state out of WRAM (addresses from the lcc
+by reading the ROM's listen quiz state out of WRAM (addresses from the lcc
 -debug map file, must stay in sync with src/main.c), so the script
 always picks the correct option — or a deliberate miss — instead of
 guessing.
 
-The quiz questions themselves are random: the ROM seeds its RNG from the
+The listen quiz questions themselves are random: the ROM seeds its RNG from the
 timer, so the posed letters shift with any change to boot timing,
 script constants or PyBoy version. To keep the captures deterministic,
 the script overwrites each question's WRAM state with fixed letters
@@ -94,7 +94,7 @@ STEM = ROM_PATH.stem
 
 # Must stay in sync with src/main.c.
 KEY_DEBOUNCE = 12
-FEEDBACK_FRAMES = 150  # quiz feedback box, QUIZ_FEEDBACK_FRAMES
+FEEDBACK_FRAMES = 150  # listen quiz feedback box, QUIZ_FEEDBACK_FRAMES
 PLAYBACK_FRAMES = 100  # safe upper bound for play_morse() (worst case 84)
 
 # Splash screen, as drawn by the ROM at start (draw_splash() in
@@ -115,12 +115,12 @@ BOOT_WAIT_LIMIT = 300
 PALETTE = (0xFFFFFF, 0x999999, 0x333333, 0x000000)
 
 # Base tile of the recoloured white-on-black feedback font: the 2nd
-# font_load(font_ibm), loaded lazily at the first quiz start (the 1st —
+# font_load(font_ibm), loaded lazily at the first listen quiz start (the 1st —
 # the console font — sits at base 0x00, and the 102-tile IBM font
 # advances the base by 0x66). Must stay in sync with src/main.c.
 INV_FONT_BASE = 0x66
 
-# WRAM addresses of the ROM's quiz state (lcc -debug map file; must stay in
+# WRAM addresses of the ROM's listen quiz state (lcc -debug map file; must stay in
 # sync with src/main.c). quiz_state: 0 = waiting for a pick, 1 = feedback.
 ADDR_QUIZ_LEVEL = 0xC16A
 ADDR_QUIZ_ANSWER = 0xC16E
@@ -137,14 +137,14 @@ ADDR_START_LEVEL = 0xC176
 ADDR_SEND = 0xC0D3
 ADDR_SEND_RX = 0xC0DF  # send.rx offset: 12 bytes into the struct
 
-# WRAM address of the transmit quiz's state: the TxState struct in
+# WRAM address of the send quiz's state: the TxState struct in
 # src/main.c (lcc -debug map file; must stay in sync with src/main.c).
 # Layout: Keyer (state, hold, glue, gap, buf[4], buflen, fresh = 10
 # bytes), level, total, correct, answer, qstate, feedback, window[10],
 # wcount, wcorrect, all26, msg[16]. qstate: 0 = answer, 1 = feedback.
 ADDR_TX = 0xC11C
 
-# Fixed letters pinned for the quiz captures, as A..Z indices in the KOCH
+# Fixed letters pinned for the listen quiz captures, as A..Z indices in the KOCH
 # order of src/main.c: level N shows the first N+1 letters (K M R S U ...).
 # Every pin is valid for the level the script is on at its call site —
 # the answer must come from the level's set and be among the options, or
@@ -230,7 +230,7 @@ def send_row_text(row):
 
 
 def quiz_ram():
-    """The quiz state out of WRAM: level, answer letter, on-screen options."""
+    """The listen quiz state out of WRAM: level, answer letter, on-screen options."""
     return {
         "level": mem[ADDR_QUIZ_LEVEL],
         "answer": mem[ADDR_QUIZ_ANSWER],
@@ -249,7 +249,7 @@ def answer_slot(q):
 
 
 def move_selection(target, size):
-    """Move the quiz selection from slot 0 to `target` (the ROM resets the
+    """Move the listen quiz selection from slot 0 to `target` (the ROM resets the
     selection to 0 on every question)."""
     if size >= 4:  # 2x2 grid: 0 1 / 2 3
         if target == 1:
@@ -295,7 +295,7 @@ def next_question():
 def pin_question(answer, opts):
     """Overwrite the current question in WRAM with fixed letters and force
     a redraw, so the capture shows the same letters in every environment.
-    Call it while the main loop is live (state QUIZ_ANSWER, playback done)
+    Call it while the main loop is live (state RX_ANSWER, playback done)
     and before answering, so the ROM's judging reads the pinned state."""
     mem[ADDR_QUIZ_ANSWER] = answer
     for i, o in enumerate(opts):
@@ -360,12 +360,12 @@ def main():
     tick(1)
     save("welcome")
 
-    # 2. Menu — Start opens it from the welcome screen (items: ref/quiz/level).
+    # 2. Menu — Start opens it from the welcome screen (items: ref/rxquiz/level).
     tap("start")
     save("menu")
 
     # 3. Koch quiz at the default start level (1): two options in one row.
-    # The menu selection moves down to "quiz", A opens the quiz.
+    # The menu selection moves down to "rxquiz", A opens the listen quiz.
     tap("down")
     tap("a")
     tick(200)  # let question 1's letter finish playing
@@ -406,9 +406,9 @@ def main():
     pin_question(*PIN_LEVEL2)
     save("quiz_l2")
 
-    # 9. Level screen: B to the menu (selection stays on "quiz"), down to
+    # 9. Level screen: B to the menu (selection stays on "rxquiz"), down to
     # "level", A opens it. The remembered level is 1; right x3 -> level 4,
-    # A starts the quiz there (set K M R S U, 2x2 grid).
+    # A starts the listen quiz there (set K M R S U, 2x2 grid).
     tap("b")
     tap("down")
     tap("a")
@@ -432,7 +432,7 @@ def main():
     tick(20)
     save("level_12")
 
-    # 11. ALL 26 LEARNED box: right x12 -> level 24, A starts the quiz there;
+    # 11. ALL 26 LEARNED box: right x12 -> level 24, A starts the listen quiz there;
     # ten right answers promote into level 25, which adds the last letter X.
     for _ in range(12):
         tap("right")
@@ -501,13 +501,13 @@ def main():
 
 
 
-    # 15. Transmit quiz menu entry — B back to the menu (selection
+    # 15. Send quiz menu entry — B back to the menu (selection
     # stays on "send"), down to "txquiz", A opens it.
     tap("b")
     tap("down")
     save("menu_txquiz")
 
-    # 16. Transmit quiz prompt: level/score line, the target letter on
+    # 16. Send quiz prompt: level/score line, the target letter on
     # row 4, and no feedback box (row 7 empty) — the Morse is never
     # shown or played.
     tap("a")

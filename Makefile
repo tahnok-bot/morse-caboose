@@ -91,7 +91,7 @@ sync:
 check-morse:
 	python3 tools/test_morse_gen.py
 
-# End-to-end transmit-quiz test via PyBoy (sound on): key generated
+# End-to-end send-quiz test via PyBoy (sound on): key generated
 # Morse on A and check judging, promotion, dismissal, and B/Start.
 check-txquiz: rom sync
 	$(UV) run python tools/test_txquiz.py $(ROM)

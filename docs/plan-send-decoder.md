@@ -3,7 +3,7 @@
 Scope: add a fourth mode to the menu — a **decoder trainer**: the player
 taps Morse code on `A` (the ROM plays the keyer tone while A is held), and
 the ROM classifies each element as dot/dash, decodes the letter, and shows
-it live on screen. This is the production counterpart to the Koch quiz
+it live on screen. This is the production counterpart to the Koch listen quiz
 (recognition): here the player *sends* and the ROM *listens*.
 
 Constraints (from `agents.md` / README): DMG-only, single 32 KB bank, all
