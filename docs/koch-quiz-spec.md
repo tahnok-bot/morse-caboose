@@ -1,4 +1,4 @@
-# Koch-method quiz — specification
+# Koch-method Rx quiz — specification
 
 Status: **implemented** (see src/main.c).
 Replaces the old quiz behavior (random A–Z letter, 4 distractors from the
@@ -21,7 +21,7 @@ Morse in three rules:
    current set is copied at 90% or better. A wrong answer does not demote
    you — you keep working the same set.
 
-This quiz is a *recognition* version of the method (play a letter, pick it
+This Rx quiz is a *recognition* version of the method (play a letter, pick it
 from a grid) rather than blind copying; that is the best fit for the DMG's
 one-key input. Everything else follows the method.
 
@@ -70,7 +70,7 @@ contains all 26.
 | 24  | D | 25 | K M R S U A P T L O W I N J E F Y V G Q Z H B C D |
 | 25  | X | 26 | … full A–Z |
 
-There is no level 26: once all 26 letters are in, the quiz continues as
+There is no level 26: once all 26 letters are in, the Rx quiz continues as
 endless practice on the full alphabet (see 5.4).
 
 ## 4. Question generation
@@ -170,12 +170,12 @@ row 15:  start:replay
   confirm press that raised the box is absorbed by the A debounce, so
   only a fresh press skips.
 - Start replay, B to menu, A-press shield on entry: all unchanged. (The
-  A-hold keyer tone lives only on the send screen now, so the quiz stays
+  A-hold keyer tone lives only on the send screen now, so the Rx quiz stays
   silent while A is held.)
 
 ### 7.2 Level screen (new, third menu item)
 
-The menu gains a third item `level` (list: `ref`, `quiz`, `level`), a
+The menu gains a third item `level` (list: `ref`, `rxquiz`, `level`), a
 screen modeled on the reference screen:
 
 ```
@@ -187,8 +187,8 @@ row 15:  A:start B:menu
 
 - Left/Right change the level 1..25 (hold to repeat, like the reference
   screen); the choice is remembered when returning via B.
-- A starts the quiz at that level.
-- The `quiz` menu item also starts at the selected level (default 1 at
+- A starts the Rx quiz at that level.
+- The `rxquiz` menu item also starts at the selected level (default 1 at
   boot). The selection is plain RAM: it resets to 1 on power-off.
 
 This is the resume mechanism (see 8): since the ROM has no MBC and no
@@ -198,7 +198,7 @@ left off, and the level screen doubles as a letter-set reference.
 ## 8. Persistence
 
 **None, by hardware constraint.** The 32 KB ROM has no MBC, so no battery
-RAM or flash. All quiz state (level, window, score) is volatile and resets
+RAM or flash. All Rx quiz state (level, window, score) is volatile and resets
 on power-off. The starting level is chosen via the level screen each
 session (default 1). This is deliberate scope; a save-capable variant would
 require a different ROM design (e.g. 32 KB flash MBC) and is out of scope.
@@ -220,7 +220,7 @@ static uint8_t start_level;      /* level-screen selection, 1..25 */
 - `quiz_new_question()` picks the answer from `KOCH[0..set_size)`.
 - Distractor pool becomes the current set (instead of A–Z); for set size ≥
   4 the existing rotate-the-answer logic applies to the 4 chosen options.
-- Promotion check runs in the quiz state machine when a correct answer
+- Promotion check runs in the Rx quiz state machine when a correct answer
   lands and `quiz_level < 25`.
 - Feedback box message chosen per answer: wrong → `WRONG, IT WAS X`;
   correct + promote → `LEVEL UP: ADD Y`; correct + final-letter promote →
@@ -231,7 +231,7 @@ static uint8_t start_level;      /* level-screen selection, 1..25 */
 ## 10. Verification
 
 - `make test` (mGBA headless 2 s) and `make check` pass.
-- `make screenshot` gains captures: quiz at level 1 (2 options), level 2
+- `make screenshot` gains captures: Rx quiz at level 1 (2 options), level 2
   (3 options), level 4+ (4 options), the `LEVEL UP: ADD X` box, the
   `ALL 26 LEARNED` box, and the level screen at a mid level. Update the
   screenshot list in `docs/pixel-verification.md`.
@@ -245,7 +245,7 @@ static uint8_t start_level;      /* level-screen selection, 1..25 */
 - Any persisted progress (no hardware for it).
 - Koch's original "unseen character, mark it, then reveal it" drills; the
   4-way recognition grid is this ROM's approximation.
-- Blind-copy input (the DMG quiz has no letter entry).
+- Blind-copy input (the DMG Rx quiz has no letter entry).
 
 ## 12. Open questions (all resolved when the spec was implemented)
 
@@ -255,7 +255,7 @@ static uint8_t start_level;      /* level-screen selection, 1..25 */
 2. **Small-set grids**: show only known letters (1–3 options) — chosen,
    over always 4 options padded with unknown letters.
 3. **Weight the newest letter** 2× within a fresh level — left OFF; the
-   quiz draws uniformly from the set.
+   Rx quiz draws uniformly from the set.
 4. **Row-2 readout**: `new S` (newest letter only) — chosen, over trying
    to fit the whole set (does not fit past ~9 letters).
 5. **Promotion threshold**: 9 of last 10 (classical 90%) — chosen, over a

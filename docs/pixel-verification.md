@@ -12,7 +12,7 @@ uv run python tools/screenshot.py           # build/morseboy1.gb -> screenshots/
 | File | Shows |
 | --- | --- |
 | `morseboy1_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `morseboy1` at row 10 and `press start` at row 12 |
-| `morseboy1_menu.png` | main menu (`ref` / `quiz` / `level` / `send` / `txquiz`), selection on `ref` |
+| `morseboy1_menu.png` | main menu (`ref` / `rxquiz` / `level` / `send` / `txquiz`), selection on `ref` |
 | `morseboy1_quiz_l1.png` | level-1 quiz: `lv 1  score 0/0`, `new KM`, the K/M options in one centered row |
 | `morseboy1_quiz_correct.png` | right answer: inverted `CORRECT` box |
 | `morseboy1_quiz_wrong.png` | wrong answer: inverted `WRONG, IT WAS X` box |
@@ -34,15 +34,15 @@ right again until a promotion, navigation through the level screen, and a
 10-of-10 run at level 24 for the `ALL 26 LEARNED` box), then the transmit
 quiz: a prompt, a mid-letter keying capture, and `CORRECT` / `WRONG, SENT X`
 boxes after keying the shown and a wrong letter (reading the live target
-from `tx.answer` in WRAM, as with the listen quiz).
+from `tx.answer` in WRAM, as with the Rx quiz).
 
-## Deterministic quiz letters
+## Deterministic Rx quiz letters
 
-The quiz questions are random on real hardware (the ROM seeds its RNG from
+The Rx quiz questions are random on real hardware (the ROM seeds its RNG from
 timer samples), so the posed letters would shift whenever boot timing,
 script constants or the PyBoy version change — making the captured PNGs
 unstable. The script therefore **pins** each question before capturing it:
-`pin_question()` overwrites the quiz state in WRAM (`quiz_answer`,
+`pin_question()` overwrites the Rx quiz state in WRAM (`quiz_answer`,
 `quiz_opts`, `quiz_sel` — addresses from the `lcc -debug` map file, kept in
 sync with `src/main.c`) with fixed letters and taps right/left, whose
 redraw paints the pinned grid (level 1 shows `K M`, level 2 `K M R`,
