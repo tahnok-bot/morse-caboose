@@ -1,10 +1,10 @@
-# Transmit Morse quiz ("txquiz") — implementation plan
+# Send Morse quiz ("txquiz") — implementation plan
 
 > Status: implemented as planned (shared keyer core extracted first;
 > `SCREEN_TXQUIZ = 6`, `tools/test_txquiz.py`, `make check-txquiz`).
 
-Scope: add a fifth mode to the menu — a **transmit quiz**: the inverse of
-the listening quiz (`docs/koch-quiz-spec.md`). The ROM shows a letter;
+Scope: add a fifth mode to the menu — a **send quiz**: the inverse of
+the listen quiz (`docs/koch-quiz-spec.md`). The ROM shows a letter;
 the player keys its Morse code on `A` (the keyer tone sounds while `A`
 is held, exactly as on the `send` screen), and the ROM decodes the
 attempt and judges it against the shown letter. This is the production

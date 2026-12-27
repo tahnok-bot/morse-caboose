@@ -15,11 +15,11 @@ Boots the ROM, then:
      of "A" (".-", 36 frames) is heard: tone bursts with silent gaps
      between the elements at ~500 Hz, then silence after the string
      finishes,
-  5. navigates to the Rx quiz (B -> menu, down, A) and asserts the first
-     Rx quiz letter is played on entry (the letter is random, so only the
+  5. navigates to the listen quiz (B -> menu, down, A) and asserts the first
+     listen quiz letter is played on entry (the letter is random, so only the
      tone-burst structure is checked),
   6. confirms a pick (A), waits out the feedback mark and the next
-     letter's play, then presses Start and asserts the current Rx quiz
+     letter's play, then presses Start and asserts the current listen quiz
      letter is replayed: tone bursts with silent gaps, silence after.
 
 Exits 0 on success, 1 on failure.
@@ -160,7 +160,7 @@ check(
 tail = np.concatenate(play_frames[-3:])
 check("silent after the letter finished", peak(tail) == 0, f"peak={peak(tail)}")
 
-# 5. Rx quiz: B back to the menu (selection stays on "ref"), move down
+# 5. Listen quiz: B back to the menu (selection stays on "ref"), move down
 # to "rxquiz", A opens it — quiz_start() plays the first letter immediately
 # (blocking, up to 84 frames for the longest letter, Q "--.-"). The
 # letter is random, so only the burst structure is checked. A is
@@ -180,15 +180,15 @@ pb.button_release("A")
 # (Q, 84f) produces tone bursts and gaps inside it (no tail check here).
 quiz_frames = collect_frames(80)
 q3 = peak(np.concatenate(quiz_frames))
-check("tone when the Rx quiz letter is played", q3 > 0, f"peak={q3}")
+check("tone when the listen quiz letter is played", q3 > 0, f"peak={q3}")
 silent_q = sum(1 for f in quiz_frames if f.size and peak(f) == 0)
 check(
-    "Rx quiz letter has gaps (intermittent tone)",
+    "Listen quiz letter has gaps (intermittent tone)",
     silent_q >= 2,
     f"{silent_q} silent frames in 80",
 )
 
-# 5b. Holding A on the Rx quiz screen stays silent: the keyer tone lives
+# 5b. Holding A on the listen quiz screen stays silent: the keyer tone lives
 # only on the send screen, and confirming a pick makes no sound. Note
 # the initial press here is a fresh edge (A was released long ago), so
 # it may silently confirm the random question — the 12-frame debounce
@@ -198,7 +198,7 @@ pb.button_press("A")
 pb.tick(3)  # press propagation + ROM polling latency
 s_quiz_held = collect(30)
 check(
-    "silent while A held on the Rx quiz",
+    "silent while A held on the listen quiz",
     peak(s_quiz_held) == 0,
     f"peak={peak(s_quiz_held)}",
 )
@@ -221,7 +221,7 @@ pb.button_release("START")
 pb.tick(3)
 replay_frames = collect_frames(80)
 r3 = peak(np.concatenate(replay_frames))
-check("Start replays the Rx quiz letter", r3 > 0, f"peak={r3}")
+check("Start replays the listen quiz letter", r3 > 0, f"peak={r3}")
 silent_r = sum(1 for f in replay_frames if f.size and peak(f) == 0)
 check(
     "replay has gaps (intermittent tone)",

@@ -24,25 +24,25 @@ uv run python tools/screenshot.py           # build/morseboy1.gb -> screenshots/
 | `morseboy1_ref_a.png` | reference screen, letter A with its Morse code |
 | `morseboy1_send_sos.png` | send screen after keying `SOS` on A: the decoded letter `S` with its code `. . .` centred, and the received line `SOS` |
 | `morseboy1_menu_txquiz.png` | main menu with the `txquiz` item selected |
-| `morseboy1_txquiz_prompt.png` | transmit quiz prompt: `lv N  score 0/0`, `new X`, the target letter centred on row 4, and no Morse or feedback box |
-| `morseboy1_txquiz_keying.png` | transmit quiz mid-letter: the first element of the shown letter keyed, shown only as a dot/dash on row 5 — no decoded-letter preview (row 7 empty) |
-| `morseboy1_txquiz_correct.png` | transmit quiz after keying the shown letter: inverted `CORRECT` box |
-| `morseboy1_txquiz_wrong.png` | transmit quiz after keying a different letter from the set: inverted `WRONG, SENT X` box |
+| `morseboy1_txquiz_prompt.png` | send quiz prompt: `lv N  score 0/0`, `new X`, the target letter centred on row 4, and no Morse or feedback box |
+| `morseboy1_txquiz_keying.png` | send quiz mid-letter: the first element of the shown letter keyed, shown only as a dot/dash on row 5 — no decoded-letter preview (row 7 empty) |
+| `morseboy1_txquiz_correct.png` | send quiz after keying the shown letter: inverted `CORRECT` box |
+| `morseboy1_txquiz_wrong.png` | send quiz after keying a different letter from the set: inverted `WRONG, SENT X` box |
 
 The script drives a scripted answer sequence (all right except one, then
 right again until a promotion, navigation through the level screen, and a
-10-of-10 run at level 24 for the `ALL 26 LEARNED` box), then the transmit
+10-of-10 run at level 24 for the `ALL 26 LEARNED` box), then the send
 quiz: a prompt, a mid-letter keying capture, and `CORRECT` / `WRONG, SENT X`
 boxes after keying the shown and a wrong letter (reading the live target
-from `tx.answer` in WRAM, as with the Rx quiz).
+from `tx.answer` in WRAM, as with the listen quiz).
 
-## Deterministic Rx quiz letters
+## Deterministic listen quiz letters
 
-The Rx quiz questions are random on real hardware (the ROM seeds its RNG from
+The listen quiz questions are random on real hardware (the ROM seeds its RNG from
 timer samples), so the posed letters would shift whenever boot timing,
 script constants or the PyBoy version change — making the captured PNGs
 unstable. The script therefore **pins** each question before capturing it:
-`pin_question()` overwrites the Rx quiz state in WRAM (`quiz_answer`,
+`pin_question()` overwrites the listen quiz state in WRAM (`quiz_answer`,
 `quiz_opts`, `quiz_sel` — addresses from the `lcc -debug` map file, kept in
 sync with `src/main.c`) with fixed letters and taps right/left, whose
 redraw paints the pinned grid (level 1 shows `K M`, level 2 `K M R`,
