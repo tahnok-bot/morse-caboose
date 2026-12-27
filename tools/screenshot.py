@@ -11,7 +11,7 @@ Defaults: build/morseboy1.gb -> screenshots/
 Outputs (names prefixed with the ROM stem, e.g. morseboy1):
   _welcome.png       splash launch screen (pixel-art radio + title), as
                      drawn by the ROM at start
-  _menu.png          main menu (Start from welcome), items ref/quiz/level/send
+  _menu.png          main menu (Start from welcome), items ref/quiz/level/send/txquiz
   _quiz_l1.png       Koch quiz, level 1: "lv 1", "new KM", two options
   _quiz_l2.png       Koch quiz, level 2: three options in one row
   _quiz_l4.png       Koch quiz, level 4: the 2x2 grid (four options)
@@ -26,6 +26,16 @@ Outputs (names prefixed with the ROM stem, e.g. morseboy1):
   _send_sos.png      send screen (decoder trainer) after keying "SOS" with
                      generated Morse on A: element row cleared, last letter
                      S with its code under it, received line "SOS"
+  _menu_txquiz.png   main menu with the txquiz item selected
+  _txquiz_prompt.png transmit quiz prompt: level/score line, target letter
+                     on row 4, no Morse and no feedback box
+  _txquiz_keying.png transmit quiz mid-letter: first element keyed, shown
+                     as a dot/dash on row 5 only (no decoded-letter
+                     preview, row 7 empty)
+  _txquiz_correct.png transmit quiz feedback box reading "CORRECT" after
+                     keying the shown letter
+  _txquiz_wrong.png  transmit quiz feedback box reading "WRONG, SENT X"
+                     after keying a different letter from the set
   _send_error.png    send screen mid-'?' flash: four dashes with no exact
                      match overflow the element buffer and force-decode to
                      '?'; the failed string "- - - -" flashes on the element
@@ -112,12 +122,12 @@ INV_FONT_BASE = 0x66
 
 # WRAM addresses of the ROM's quiz state (lcc -debug map file; must stay in
 # sync with src/main.c). quiz_state: 0 = waiting for a pick, 1 = feedback.
-ADDR_QUIZ_LEVEL = 0xC13D
-ADDR_QUIZ_ANSWER = 0xC141
+ADDR_QUIZ_LEVEL = 0xC16A
+ADDR_QUIZ_ANSWER = 0xC16E
 ADDR_QUIZ_OPTS = 0xC0B1
-ADDR_QUIZ_SEL = 0xC142
-ADDR_QUIZ_STATE = 0xC144
-ADDR_START_LEVEL = 0xC149
+ADDR_QUIZ_SEL = 0xC16F
+ADDR_QUIZ_STATE = 0xC171
+ADDR_START_LEVEL = 0xC176
 
 # WRAM address of the send screen's state: the SendState struct in
 # src/main.c (lcc -debug map file; must stay in sync with src/main.c).
@@ -126,6 +136,13 @@ ADDR_START_LEVEL = 0xC149
 # 1 = toning, 2 = glue, 3 = gap.
 ADDR_SEND = 0xC0D3
 ADDR_SEND_RX = 0xC0DF  # send.rx offset: 12 bytes into the struct
+
+# WRAM address of the transmit quiz's state: the TxState struct in
+# src/main.c (lcc -debug map file; must stay in sync with src/main.c).
+# Layout: Keyer (state, hold, glue, gap, buf[4], buflen, fresh = 10
+# bytes), level, total, correct, answer, qstate, feedback, window[10],
+# wcount, wcorrect, all26, msg[16]. qstate: 0 = answer, 1 = feedback.
+ADDR_TX = 0xC11C
 
 # Fixed letters pinned for the quiz captures, as A..Z indices in the KOCH
 # order of src/main.c: level N shows the first N+1 letters (K M R S U ...).
@@ -138,6 +155,11 @@ PIN_LEVELUP = (10, [10, 12])        # K among K M   (level 1, promotion)
 PIN_LEVEL2 = (17, [10, 12, 17])     # R among K M R (level 2)
 PIN_LEVEL4 = (17, [10, 12, 17, 18]) # R among K M R S (level 4, 2x2 grid)
 PIN_ALL26 = (0, [0, 1, 2, 3])       # A among A B C D (level 24: all but X)
+
+# Koch letter order as A..Z indices (src/main.c): level N shows the
+# first N+1 entries.
+KOCH = [10, 12, 17, 18, 20, 0, 15, 19, 11, 14, 22, 8, 13, 9,
+        4, 5, 24, 21, 6, 16, 25, 7, 1, 2, 3, 23]
 
 pb = pyboy.PyBoy(
     str(ROM_PATH),
@@ -293,10 +315,29 @@ def expect(text, want, label):
         sys.exit(1)
 
 
+def console_row_text(row):
+    """Decode a tile-map row drawn with the console font (tile =
+    ASCII code - 0x20); '' when the row holds no tiles."""
+    r = [mem[0x9800 + row * 32 + c] for c in range(20)]
+    nz = [c for c in range(20) if r[c] != 0]
+    if not nz:
+        return ""
+    return "".join(chr(r[c] + 0x20) for c in range(min(nz), max(nz) + 1))
+
+
+def tx_ram():
+    return {
+        "buflen": mem[ADDR_TX + 8],
+        "level": mem[ADDR_TX + 10],
+        "answer": mem[ADDR_TX + 13],
+        "qstate": mem[ADDR_TX + 14],
+    }
+
+
 def key_morse(text, wpm=12.0):
     """Key `text` into the send screen as generated Morse on A: each element
     is an A hold, each boundary the standard gap (same driver loop as
-    tools/morse_play.py). The ROM's letter-gap timer (SEND_LETTER_GAP, below
+    tools/morse_play.py). The ROM's letter-gap timer (KEYER_LETTER_GAP, below
     the generator's 18-frame letter gap at 12 WPM) commits each letter with
     frames to spare, so no extra settling is needed between letters."""
     for hold, gap in to_pyboy_events(text, wpm):
@@ -432,11 +473,11 @@ def main():
 
     # 14. Send '?' error flash. Four dashes with intra-element gaps: no
     # exact match exists for "----", so the full buffer force-decodes to '?'
-    # (SEND_BUF_MAX) and send_draw_flash() paints the failed string on row 5
+    # (KEYER_BUF_MAX) and send_draw_flash() paints the failed string on row 5
     # in the inverted font. Capture mid-flash, then check the stray-tile
     # regression: row 6 (directly below) must stay empty during the flash
     # and after it expires.
-    DASH = 12   # SEND_DASH_MIN = 2 * TONE_UNIT
+    DASH = 12   # KEYER_DASH_MIN = 2 * TONE_UNIT
     INTRA = 6   # one TONE_UNIT of silence between elements of a letter
     for _ in range(4):
         pb.button("a", delay=DASH)
@@ -458,6 +499,60 @@ def main():
               f"row5={line!r} row6={row6}", file=sys.stderr)
         sys.exit(1)
 
+
+
+    # 15. Transmit quiz menu entry — B back to the menu (selection
+    # stays on "send"), down to "txquiz", A opens it.
+    tap("b")
+    tap("down")
+    save("menu_txquiz")
+
+    # 16. Transmit quiz prompt: level/score line, the target letter on
+    # row 4, and no feedback box (row 7 empty) — the Morse is never
+    # shown or played.
+    tap("a")
+    tick(20)  # past the entry-frame shield
+    st = tx_ram()
+    row4 = console_row_text(4)
+    row7 = [mem[0x9800 + 7 * 32 + c] for c in range(20)]
+    if row4.strip() != chr(65 + st["answer"]) or any(row7):
+        print(f"txquiz_prompt: row4={row4!r} answer={st['answer']} row7={row7}",
+              file=sys.stderr)
+        sys.exit(1)
+    save("txquiz_prompt")
+
+    # 17. Mid-letter: key only the first element of the shown letter.
+    # Row 5 shows the element buffer; row 7 must stay empty (no
+    # decoded-letter preview while keying).
+    events = to_pyboy_events(chr(65 + st["answer"]), 12.0)
+    hold, gap = events[0]
+    pb.button("a", delay=hold)
+    tick(hold + 1 + gap)
+    if not console_row_text(5).strip() or any(row7):
+        print(f"txquiz_keying: row5={console_row_text(5)!r} row7={row7}",
+              file=sys.stderr)
+        sys.exit(1)
+    save("txquiz_keying")
+
+    # 18. Finish the shown letter (remaining elements) and let the
+    # letter-gap timer judge it: CORRECT.
+    for hold, gap in events[1:]:
+        pb.button("a", delay=hold)
+        tick(hold + 1 + gap)
+    tick(30)
+    expect(decode_feedback(), "CORRECT", "txquiz_correct")
+    save("txquiz_correct")
+
+    # 19. Wrong letter: dismiss the box, then key a different letter
+    # from the current level's set.
+    tap("a")
+    tick(10)
+    st = tx_ram()
+    wrong = KOCH[(KOCH.index(st["answer"]) + 1) % (st["level"] + 1)]
+    key_morse(chr(65 + wrong))
+    tick(30)
+    expect(decode_feedback(), "WRONG, SENT " + chr(65 + wrong), "txquiz_wrong")
+    save("txquiz_wrong")
 
 
 if __name__ == "__main__":

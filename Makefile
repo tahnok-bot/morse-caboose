@@ -27,7 +27,7 @@ CSOURCES  := src/main.c
 # not change the ROM bytes.
 LCCFLAGS  := -msm83:gb
 
-.PHONY: all rom test check check-header check-shell check-js web screenshot tiles clean sync morse-play check-morse
+.PHONY: all rom test check check-header check-shell check-js web screenshot tiles clean sync morse-play check-morse check-txquiz
 
 UV      ?= uv
 
@@ -72,7 +72,7 @@ test: rom
 
 # --- checks (aggregated gate: make check) -----------------------------------
 
-check: rom check-header check-rom check-shell check-js check-morse
+check: rom check-header check-rom check-shell check-js check-morse check-txquiz
 
 # Validate the post-link DMG header: 48-byte Nintendo logo at 0x104..0x133,
 # CGB flag 0x00 (DMG-only) at 0x143, header + global checksums.
@@ -90,6 +90,11 @@ sync:
 # Unit tests for the Morse generator (pure Python, stdlib-only).
 check-morse:
 	python3 tools/test_morse_gen.py
+
+# End-to-end transmit-quiz test via PyBoy (sound on): key generated
+# Morse on A and check judging, promotion, dismissal, and B/Start.
+check-txquiz: rom sync
+	$(UV) run python tools/test_txquiz.py $(ROM)
 
 # Feed generated Morse into the ROM as A-button presses via PyBoy (sound on).
 # Usage: make morse-play TEXT="SOS" WPM=12
