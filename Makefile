@@ -1,7 +1,7 @@
 # morse caboose — Game Boy (DMG) demo built with GBDK-2020 (C)
 #
 # Targets:
-#   make        build the ROM          -> build/morseboy1.gb
+#   make        build the ROM          -> build/morse-caboose.gb
 #   make test   smoke-test in mGBA headless
 #   make check  build + header assertion + smoke test
 #   make web    run the mGBA WASM web emulator (serves build/ + web/)
@@ -10,7 +10,7 @@
 #
 # GBDK is installed at ~/gbdk-2020 by default; override with GBDK_ROOT=...
 
-NAME      := morseboy1
+NAME      := morse-caboose
 # ROM header title — the game's name. The DMG title field (0x134-0x142)
 # holds up to 15 chars; the 11-char limit only applies where the
 # manufacturer code overlaps (newer cartridges), which this DMG-only
@@ -66,12 +66,12 @@ $(ROM): $(CSOURCES) src/splash_radio.c | $(BUILD)
 test: rom
 	# run the ROM for a couple of seconds; mGBA exits non-zero on invalid ROMs,
 	# so exit code 124 (timeout) means it booted and ran fine
-	@code=0; timeout 2 $(MGBA) $(ROM) > /tmp/morseboy1-mgba.log 2>&1 || code=$$?; \
+	@code=0; timeout 2 $(MGBA) $(ROM) > /tmp/morse-caboose-mgba.log 2>&1 || code=$$?; \
 	if [ $$code -eq 124 ] || [ $$code -eq 0 ]; then \
-		if [ -s /tmp/morseboy1-mgba.log ]; then echo "mGBA logged:"; head -5 /tmp/morseboy1-mgba.log; fi; \
+		if [ -s /tmp/morse-caboose-mgba.log ]; then echo "mGBA logged:"; head -5 /tmp/morse-caboose-mgba.log; fi; \
 		echo "mGBA headless: ROM ran without errors"; \
 	else \
-		echo "mGBA headless failed (exit $$code):"; head -10 /tmp/morseboy1-mgba.log; \
+		echo "mGBA headless failed (exit $$code):"; head -10 /tmp/morse-caboose-mgba.log; \
 		exit $$code; \
 	fi
 
@@ -106,7 +106,7 @@ check-txquiz: rom sync
 morse-play: rom sync
 	$(UV) run python tools/morse_play.py $(ROM) $(or $(TEXT),SOS) $(or $(WPM),12)
 
-# PyBoy headless pixel capture -> build/morseboy1_frame.png
+# PyBoy headless pixel capture -> build/morse-caboose_frame.png
 screenshot: rom sync
 	$(UV) run python tools/screenshot.py $(ROM)
 

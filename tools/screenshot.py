@@ -7,8 +7,8 @@ screen, driving the real UI with joypad input.
 Usage:
   uv run python tools/screenshot.py [rom.gb] [out_dir]
 
-Defaults: build/morseboy1.gb -> screenshots/
-Outputs (names prefixed with the ROM stem, e.g. morseboy1):
+Defaults: build/morse-caboose.gb -> screenshots/
+Outputs (names prefixed with the ROM stem, e.g. morse-caboose):
   _welcome.png       splash launch screen (pixel-art radio + title), as
                      drawn by the ROM at start
   _menu.png          main menu (Start from welcome), items ref/rxquiz/level/send/txquiz
@@ -88,7 +88,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pyboy
 from morse_gen import to_pyboy_events
 
-ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 OUT_DIR = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("screenshots")
 STEM = ROM_PATH.stem
 

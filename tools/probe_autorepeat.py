@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pyboy
 
-ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 
 # Must stay in sync with the ROM's draw_splash() tile checks (screenshot.py).
 SPLASH_TILEMAP = 0x9800

@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 import pyboy
 
-ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 
 # DMG shade order, matching the ROM's BGP mapping: palette index 0 is the
 # brightest shade (DMG_WHITE = 0) and index 3 the darkest (DMG_BLACK = 3).

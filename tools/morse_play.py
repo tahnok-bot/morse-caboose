@@ -11,7 +11,7 @@ replays the generated schedule.
 Usage:
   .venv/bin/python tools/morse_play.py [rom.gb] [text] [wpm]
 
-Defaults: build/morseboy1.gb, "SOS", 12 WPM.
+Defaults: build/morse-caboose.gb, "SOS", 12 WPM.
 
 The ROM plays its own Morse only on the ref/rxquiz screens via Start; here we
 drive A directly on the splash screen. Note the keyer tone lives only on
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pyboy  # noqa: E402
 from morse_gen import to_pyboy_events  # noqa: E402
 
-ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 TEXT = sys.argv[2] if len(sys.argv) > 2 else "SOS"
 WPM = float(sys.argv[3]) if len(sys.argv) > 3 else 12.0
 

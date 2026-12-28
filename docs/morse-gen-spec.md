@@ -134,7 +134,7 @@ Makefile targets:
    - Word gap between two letters of a space-separated word is exactly 4·u more
      than the intra-letter gap.
    - Digits and unknown chars: digits map; unknown → error (no silent drop).
-2. **Smoke**: run the driver against `build/morseboy1.gb` for "SOS" at 12 WPM
+2. **Smoke**: run the driver against `build/morse-caboose.gb` for "SOS" at 12 WPM
    with sound on, no crash, ~expected frame count elapsed.
 
 ## Files

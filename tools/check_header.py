@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-check_header.py — validate the DMG ROM header of build/morseboy1.gb.
+check_header.py — validate the DMG ROM header of build/morse-caboose.gb.
 
 Checks (matching rgbfix / rgbds semantics):
   * 48-byte Nintendo logo at 0x104..0x133
@@ -16,7 +16,7 @@ Usage:
 import sys
 from pathlib import Path
 
-ROM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 
 # 48-byte Nintendo logo, byte-identical to rgbfix's nintendoLogo[].
 LOGO = bytes([

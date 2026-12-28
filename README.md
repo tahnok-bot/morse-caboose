@@ -43,10 +43,10 @@ Prereqs (all installed on this machine):
 - Python 3 via `uv` for pixel checks: `make sync` (installs PyBoy + Pillow, lockfile in `uv.lock`)
 
 ```sh
-make            # build -> build/morseboy1.gb
+make            # build -> build/morse-caboose.gb
 make test       # run the ROM 2 s in mGBA headless (exit 124 = ran fine)
 make check      # header assertion + smoke test + shell/js checks
-make screenshot # PyBoy headless pixel capture -> screenshots/morseboy1_*.png
+make screenshot # PyBoy headless pixel capture -> screenshots/morse-caboose_*.png
 make web        # build + serve the mGBA WASM web emulator on :8080
 make clean      # remove build/
 ```
@@ -101,11 +101,11 @@ src/main.c            the whole ROM (palette, font init, text, vsync loop)
 tools/mgba-headless   prebuilt mGBA headless smoke-test binary
 tools/fix_header.py   post-link DMG header completion (logo/title/checksums)
 tools/check_header.py strict DMG header validation (make check)
-tools/screenshot.py   headless PyBoy pixel capture -> screenshots/morseboy1_*.png
+tools/screenshot.py   headless PyBoy pixel capture -> screenshots/morse-caboose_*.png
 tools/test_sound.py   headless PyBoy audio check (silence/tone/frequency)
 web/server.mjs        zero-dep dev server (COOP/COEP for mGBA-wasm threads)
 web/index.html        browser UI wrapping the mGBA WASM core
-build/                build/morseboy1.gb   (final 32 KB ROM)
+build/                build/morse-caboose.gb   (final 32 KB ROM)
 ```
 
 ## Documentation

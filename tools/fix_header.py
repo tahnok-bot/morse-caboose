@@ -25,7 +25,7 @@ Usage:
 import sys
 from pathlib import Path
 
-ROM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 TITLE = (sys.argv[2] if len(sys.argv) > 2 else "MORSE CABOOSE").encode("ascii")[:15]
 
 # 48-byte Nintendo logo, byte-identical to the one rgbfix writes

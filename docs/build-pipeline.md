@@ -5,13 +5,13 @@ post-link header step patches, and what the final ROM map looks like.
 
 ## Build
 
-1. `$(GBDK_ROOT)/bin/lcc -msm83:gb -o build/morseboy1.gb src/main.c`
+1. `$(GBDK_ROOT)/bin/lcc -msm83:gb -o build/morse-caboose.gb src/main.c`
    — compile and link the full ROM in one step: GBDK's CRT startup code,
    the stdio/console runtime, and the built-in IBM font are linked in
    automatically. (The platform flag selects sm83/GB; verified that the
    older `-Wa-l -Wl-m -Wl-j` extra only emitted a `.noi` symbol file and
    did not change the ROM bytes.)
-2. `uv run python tools/fix_header.py build/morseboy1.gb MORSE CABOOSE`
+2. `uv run python tools/fix_header.py build/morse-caboose.gb MORSE CABOOSE`
    — post-link header completion (this machine has no rgbfix; GBDK leaves
    part of the header to the user). Patches in place, size-preserving:
      - verifies/patches the 48-byte Nintendo logo at `0x104..0x133`

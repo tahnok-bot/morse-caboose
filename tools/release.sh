@@ -18,7 +18,7 @@
 #   1. builds the ROM with `make` (so the artifact matches this tree)
 #   2. POSTs a release tagged at HEAD to the Gitea API
 #      (if a release with that tag already exists, it is reused)
-#   3. uploads build/morseboy1.gb as the asset morseboy1-<short>.gb
+#   3. uploads build/morse-caboose.gb as the asset morse-caboose-<short>.gb
 
 set -eu
 
@@ -40,7 +40,7 @@ command -v jq >/dev/null || { echo "error: jq is required" >&2; exit 1; }
 # --- 1. build the ROM for this tree -----------------------------------------
 cd "$(dirname "$0")/.."
 make rom >/dev/null
-ROM=build/morseboy1.gb
+ROM=build/morse-caboose.gb
 [ -f "$ROM" ] || { echo "error: $ROM not found after make" >&2; exit 1; }
 
 SHA=$(git rev-parse HEAD)
@@ -79,7 +79,7 @@ else
 fi
 
 # --- 3. upload the ROM asset ------------------------------------------------
-ASSET="morseboy1-$SHORT.gb"
+ASSET="morse-caboose-$SHORT.gb"
 code=$(curl -s -o "$resp" -w '%{http_code}' -X POST -H "$AUTH" \
     -F "attachment=@$ROM;filename=$ASSET;type=application/octet-stream" \
     "$API/releases/$ID/assets")
