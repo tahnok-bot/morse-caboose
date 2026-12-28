@@ -100,11 +100,11 @@ PLAYBACK_FRAMES = 100  # safe upper bound for play_morse() (worst case 84)
 # Splash screen, as drawn by the ROM at start (draw_splash() in
 # src/main.c; must stay in sync). The radio art (10x7 tiles) is blitted
 # to tile base 0x66 and its tile map written at tile-map (5,2); the
-# title "Morse caboose" starts on row 10 at column 3, its first glyph
-# 'M' being tile 0x2D in the console font (base 0x00: 'M' - 0x20).
+# title "morse caboose" starts on row 10 at column 3, its first glyph
+# 'm' being tile 0x4D in the console font (base 0x00: 'm' - 0x20).
 SPLASH_TILEMAP = 0x9800
 SPLASH_TILE_BASE = 0x66
-SPLASH_TITLE_TILE = 0x2D  # 'M' in the console font
+SPLASH_TITLE_TILE = 0x4D  # 'm' in the console font
 
 # Upper bound for boot-rom wait, so a ROM change cannot hang the script.
 BOOT_WAIT_LIMIT = 300
@@ -197,8 +197,8 @@ def save(name):
 
 def welcome_drawn():
     """The splash is up once the ROM has blitted the radio: the tile-map
-    entry at (5,2) is the radio's first tile (0x66) and the title's 'M'
-    (0x2D) sits at (3,10). Neither byte value can be left behind by the
+    entry at (5,2) is the radio's first tile (0x66) and the title's 'm'
+    (0x4D) sits at (3,10). Neither byte value can be left behind by the
     boot ROM's logo animation."""
     tm = SPLASH_TILEMAP
     return (mem[tm + 2 * 32 + 5] == SPLASH_TILE_BASE

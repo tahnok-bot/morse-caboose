@@ -5,7 +5,7 @@
  *
  *   Splash screen (SCREEN_SPLASH): a pixel-art vintage radio (10x7
  *   tiles of generated art, see the splash-art block below) with the
- *   title "Morse caboose" beneath it and a blinking "press start" prompt.
+ *   title "morse caboose" beneath it and a blinking "press start" prompt.
  *   It is the launch screen (old-game style): shown once at boot,
  *   press start to enter the menu. There is no back navigation from
  *   the menu to this screen. The radio's dial carries the namesake:
@@ -173,7 +173,7 @@ static void draw_splash(void) {
     set_bkg_data(SPLASH_TILE_BASE, SPLASH_TILES, splash_radio_tiles);
     set_bkg_based_tiles(5, 2, 10, 7, splash_radio_map, SPLASH_TILE_BASE);
     gotoxy(3, 10);
-    printf("Morse caboose");
+    printf("morse caboose");
     gotoxy(4, 12);
     printf("press start");
 }

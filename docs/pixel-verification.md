@@ -11,7 +11,7 @@ uv run python tools/screenshot.py           # build/morse-caboose.gb -> screensh
 
 | File | Shows |
 | --- | --- |
-| `morse-caboose_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `Morse caboose` at row 10 and `press start` at row 12 |
+| `morse-caboose_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `morse caboose` at row 10 and `press start` at row 12 |
 | `morse-caboose_menu.png` | main menu (`ref` / `rxquiz` / `level` / `send` / `txquiz`), selection on `ref` |
 | `morse-caboose_quiz_l1.png` | level-1 quiz: `lv 1  score 0/0`, `new KM`, the K/M options in one centered row |
 | `morse-caboose_quiz_correct.png` | right answer: inverted `CORRECT` box |
