@@ -1,16 +1,12 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
-/* morse caboose — minimal Game Boy (DMG) demo built with GBDK-2020.
+/* morse caboose — minimal Game Boy (DMG) game built with GBDK-2020.
  *
  * Six screens:
  *
- *   Splash screen (SCREEN_SPLASH): a pixel-art vintage radio (10x7
- *   tiles of generated art, see the splash-art block below) with the
- *   title "morse caboose" beneath it and a blinking "press start" prompt.
- *   It is the launch screen (old-game style): shown once at boot,
+ *   Splash screen (SCREEN_SPLASH): 
+ *   (old-game style): shown once at boot,
  *   press start to enter the menu. There is no back navigation from
- *   the menu to this screen. The radio's dial carries the namesake:
- *   the SOS pattern drawn as dots-and-dashes, with frequency ticks
- *   and a tuning needle above them.
+ *   the menu to this screen.
  *
  *   Menu (SCREEN_MENU): a five-item list — "ref", "rxquiz", "level",
  *   "send", "txquiz" — navigable with up/down, the current
@@ -30,23 +26,15 @@
  *   Q Z H B C D X, so level 1 = K M and level 25 = all 26) — and the
  *   player picks it from the letters on screen: a 2x2 grid of four for
  *   a set of 4+ (answer plus three distractors from the set), or one
- *   row of 2 or 3 for the two small sets. Unknown letters never appear.
+ *   row of 2 or 3 for the two small sets.
  *   A rolling window of the last 10 answers promotes one level on a
- *   correct answer once 9 of the 10 are right (no demotion); the
- *   feedback box then reads "LEVEL UP: ADD X" (or "ALL 26 LEARNED" once,
- *   when the 25th/last letter X is added). Top line: "lv N  score C/T"
- *   (level + session score), line 2: "new X" (the newest letter of the
- *   set, "new KM" on level 1). After a pick the result stays up for
- *   ~2.5 s in an inverted box (white on black, one-tile border), then
- *   the next letter is played at once. Up/down/left/right move the
- *   selection (one-row grids wrap left/right), A confirms the pick,
- *   Start replays the letter (blocking, like the reference screen), B
- *   returns to the menu.
+ *   correct answer once 9 of the 10 are right (no demotion)
+ *   line 1: "lv N  score C/T" (level + session score),
+ *   line 2: "new X" (the newest letter of the set, "new KM" on level 1).
  *
- *   Send screen (SCREEN_SEND): the decoder trainer — the player sends,
- *   the ROM listens (docs/plan-send-decoder.md). Holding A sounds the
- *   keyer tone while an element is in flight (the send screen owns the
- *   APU); the state machine classifies each element as dot/dash from
+ *   Send screen (SCREEN_SEND): the decoder trainer (docs/plan-send-decoder.md).
+ *   Holding A sounds the keyer tone while an element is in flight
+ *   the state machine classifies each element as dot/dash from
  *   the hold length, joins elements into a letter across short gaps,
  *   and decodes it against the A..Z table when the letter gap expires
  *   (or the 4-element buffer fills). The centre shows the current
@@ -54,44 +42,17 @@
  *   appear with their element string and accumulate in a received line,
  *   and an unmatchable pattern appends "?" with an inverted flash of
  *   the element line. Start replays the last decoded letter (blocking);
- *   B returns to the menu, silencing any in-flight element.
  *
  *   Send quiz screen (SCREEN_TXQUIZ): the inverse of the listen
  *   quiz, a production version of the send trainer (docs/plan-transmit-quiz.md).
  *   A letter from the current level's Koch set is shown and the player
- *   keys its Morse code on A (the shared keyer core sounds the tone
- *   while an element is in flight); when the letter completes the ROM
+ *   keys its Morse code on A; when the letter completes the ROM
  *   judges the exact-match decode against the shown letter. One attempt
  *   per question, scored and promoted on the same rolling 10-answer
- *   window as the listen quiz (separate state), with the same inverted
- *   feedback box (A dismisses it early; no decoded-letter preview is
- *   shown while keying). Start does nothing; B returns to the menu,
- *   silencing any in-flight element.
+ *   window as the listen quiz (separate state)
  *
- *   Level screen (SCREEN_LEVEL): "start level" header, the current
- *   choice as "lv N", and the level's letter set wrapped from row 7
- *   ("set K M R S ..."). Left/right change the level 1..25 (hold to
- *   repeat, like the reference screen); A starts the listen quiz at that
- *   level, B returns to the menu. The A press that opens this screen is
- *   shielded for one frame (level_fresh), so it cannot also start the
- *   listen quiz. The choice is remembered in plain RAM (resets to 1 on
- *   power-off) and is also the level the "rxquiz" and "txquiz" menu items start at.
- *
- * Sound: the Morse playback of play_morse() — the listen quiz letter on entry
- * and on replay, and the reference screen's Start playback — plus the
- * keyer tone (send and txquiz screens), which sounds while an element is in flight
- * and is silent everywhere else. Holding A sounds no tone on any other
- * screen. On the menu, pressing A opens the selected screen. On the
- * reference screen, pressing Start plays the Morse code of the current
- * letter with play_morse(), blocking the main loop for the duration; on
- * the listen quiz screen, Start plays the current letter the same way
- * (replay).
- *
- * Start, B and A navigation actions are debounced: the DMG joypad
- * auto-repeats a held button (33f initial delay, then a 9f cycle), so a
- * press edge alone would still fire rapidly while the button is held.
- * An action press is therefore only accepted when the button has been
- * fully released for KEY_DEBOUNCE frames.
+ *   Level screen (SCREEN_LEVEL): set the level the 2 quizes start at.
+ *   The choice is remembered in plain RAM (resets to 1 on power-off)
  */
 
 #include <gbdk/platform.h>
@@ -104,16 +65,15 @@
 /* --- Splash screen art ----------------------------------------------------
  *
  * Generated radio art: tools/make_splash_art.py -> assets/splash_radio.png
- * -> png2asset -> src/splash_radio.c (tiles + 10x7 tile map, committed;
- * regenerate with `make tiles`). The PNG
- * palette order is the DMG BGP index order, so no palette code is needed.
+ * -> png2asset -> src/splash_radio.c (tiles + 10x7 tile map. regenerate with
+ * `make tiles`).
  */
+
 #define SPLASH_TILE_BASE 0x66
 #define SPLASH_TILES     70  /* 10x7 tiles, 16 bytes each */
 extern const uint8_t splash_radio_tiles[SPLASH_TILES * 16];
 extern const unsigned char splash_radio_map[SPLASH_TILES];
 
-/* --- International Morse code for A..Z (index 0 = 'A', 25 = 'Z') ------- */
 static const char *const MORSE[26] = {
     ".-",   /* A */
     "-...", /* B */
@@ -143,9 +103,19 @@ static const char *const MORSE[26] = {
     "--..", /* Z */
 };
 
+/* Koch letter order (G4FON / Coach Morse, letters only) as A..Z indices:
+ * level N is the set of the first N+1 letters — level 1 is the initial
+ * pair K M, each level adds one letter, level 25 is all 26. */
+static const uint8_t KOCH[26] = {
+    10, 12, 17, 18, 20,  /* K M R S U */
+     0, 15, 19, 11, 14,  /* A P T L O */
+    22,  8, 13,  9,  4,  /* W I N J E */
+     5, 24, 21,  6, 16,  /* F Y V G Q */
+    25,  7,  1,  2,  3,  /* Z H B C D */
+    23                      /* X */
+};
+
 /* --- Screens -----------------------------------------------------------
- *
- * All screens use the 20x18 character grid of the DMG console.
  */
 #define SCREEN_SPLASH 0
 #define SCREEN_MENU   1
@@ -155,7 +125,6 @@ static const char *const MORSE[26] = {
 #define SCREEN_SEND   5
 #define SCREEN_TXQUIZ 6
 
-/* Menu items, in list order (row = 5 + index). */
 #define MENU_ITEMS    5
 static const char *const MENU_LABELS[MENU_ITEMS] = {
     "ref",    /* -> reference screen */
@@ -197,39 +166,18 @@ static void draw_alphabet(uint8_t idx) {
     uint8_t len = 0;
     while (code[len]) len++;
     cls();
-    // Letter on the right-middle column (the 20-column grid has no exact
-    // center; column 10 looks centered for a single glyph).
     gotoxy(10, 5);
     putchar('A' + idx);
-    // Code centered under the letter, small position counter top-left.
     gotoxy((uint8_t)(10 - (len - 1) / 2), 6);
     printf("%s", code);
     gotoxy(0, 0);
     printf("%d/26", idx + 1);
 }
 
-/* --- Koch listen quiz state ---------------------------------------------
- *
- * The listen quiz is a recognition version of the Koch method (full spec in
- * docs/koch-quiz-spec.md): letters are played at a fixed 12 WPM, the
- * question pool is the whole set learned so far, and a rolling window
- * of the last 10 answers promotes one level on a correct answer once
- * 9 of the 10 are right (no demotion, at most one level per answer).
- * The state is plain RAM — there is no battery, so it resets on power-off
- * and the starting level is chosen on the level screen each session.
- */
-
-/* Koch letter order (G4FON / Coach Morse, letters only) as A..Z indices:
- * level N is the set of the first N+1 letters — level 1 is the initial
- * pair K M, each level adds one letter, level 25 is all 26. */
-static const uint8_t KOCH[26] = {
-    10, 12, 17, 18, 20,  /* K M R S U */
-     0, 15, 19, 11, 14,  /* A P T L O */
-    22,  8, 13,  9,  4,  /* W I N J E */
-     5, 24, 21,  6, 16,  /* F Y V G Q */
-    25,  7,  1,  2,  3,  /* Z H B C D */
-    23                      /* X */
-};
+/* Key debounce: minimum frames the button must read as released before
+ * a press edge is accepted. Must exceed the hardware repeat cycle (9f),
+ * whose internal release phase is far shorter. */
+#define KEY_DEBOUNCE 12
 
 /* --- Morse tone (sound channel 1, square wave) ---------------------------
  *
@@ -262,11 +210,6 @@ static const uint8_t KOCH[26] = {
 #define TONE_MASTER    0x77   /* NR50: master volume 7 left, 7 right */
 #define TONE_NR52_ON   0x80   /* NR52: APU power on (bit 7) */
 #define TONE_NR52_OFF  0x00   /* NR52: APU power off */
-
-/* Key debounce: minimum frames the button must read as released before
- * a press edge is accepted. Must exceed the hardware repeat cycle (9f),
- * whose internal release phase is far shorter. */
-#define KEY_DEBOUNCE 12
 
 static void tone_on(void) {
     NR52_REG = TONE_NR52_ON;   /* power the APU on; other sound regs are read-only until this */
@@ -314,87 +257,6 @@ static void play_morse(const char *code) {
     }
 }
 
-/* --- Listen quiz (SCREEN_RXQUIZ) -----------------------------------------
- *
- * A letter is picked uniformly at random from the current level's set
- * (Koch[0..quiz_level], see the Koch block above) and its Morse code is
- * played with play_morse() (blocking; the APU is off when it returns),
- * then the set's letters are drawn as the options: a 2x2 grid of the
- * answer plus three distinct distractors for a set of 4+, or one centered
- * row of 2 or 3 letters for the two small sets. The pool is rotated by a
- * random offset for every size, so the answer is never in a fixed slot
- * (and the small sets' row order never encodes the answer).
- *
- * Controls: up/down/left/right move the selection (press edge only — no
- * hold-repeat; one-row grids wrap left/right, up/down is ignored), A
- * confirms the pick — and skips the feedback box (the next question
- * starts at once), Start replays the letter (handled in main's Start
- * block, like the reference screen), B returns to the menu (handled in
- * main's B block).
- *
- * Scoring and progression: quiz_total counts every answered question
- * ("seen"), quiz_correct the right ones; the screen shows "lv N  score
- * C/T" and the newest letter of the set ("new X"). Each answer is pushed
- * into the rolling 10-answer window (quiz_window, reset on level change);
- * a correct answer with a full window and >= 9 right promotes one level
- * (quiz_judge), which sets the feedback line to "LEVEL UP: ADD X" — or
- * "ALL 26 LEARNED" once, when the promotion completes the alphabet. The
- * result stays up for QUIZ_FEEDBACK_FRAMES (~2.5 s) in an inverted box
- * (white on black with a one-tile border, drawn with the recoloured
- * font, see draw_feedback_box()) reading "CORRECT", "WRONG, IT WAS X",
- * "LEVEL UP: ADD X" or "ALL 26 LEARNED". Then the next question starts,
- * which plays its letter at once — so the tone is the cue that the new
- * question is up. An A press (press edge, debounced like the confirm)
- * skips the box early: the next question starts on that frame.
- */
-#define RX_ANSWER       0 /* state: waiting for the player's pick */
-#define RX_FEEDBACK     1 /* state: showing the feedback box */
-#define QUIZ_FEEDBACK_FRAMES 150 /* frames the feedback box stays up */
-#define QUIZ_PROMOTE    9  /* right answers in a full window to promote */
-#define QUIZ_MAX_LEVEL  25 /* the level holding all 26 letters */
-
-/* First of the two DIV_REG samples <rand.h> recommends for seeding: read
- * when Start opens the menu, mixed with a second sample in quiz_start(). */
-static uint8_t rand_seed_hi = 0;
-
-static uint8_t quiz_level = 1;  /* Koch level 1..25 (set by quiz_start) */
-static uint8_t quiz_qsize = 2;  /* set size of the current question (the
-                                  level when it was posed) — the option
-                                  layout must not change mid-question when
-                                  a promotion raises quiz_level */
-static uint8_t quiz_total = 0;  /* questions answered (seen), all levels */
-static uint8_t quiz_correct = 0;/* right picks */
-static uint8_t quiz_answer = 0; /* A..Z index of the current letter */
-static uint8_t quiz_opts[4];    /* A..Z index of the grid options (set size) */
-static uint8_t quiz_sel = 0;    /* selected option, 0..set size-1 */
-static uint8_t quiz_fresh = 0;  /* 1 on the frame quiz_start() ran */
-static uint8_t quiz_state = RX_ANSWER;
-static uint8_t quiz_feedback = 0;/* frames of feedback left */
-static char quiz_msg[16];        /* feedback-box line of the current box */
-
-/* Rolling window of the last 10 answers of the current level (1 =
- * correct): full with >= QUIZ_PROMOTE right, a correct answer promotes
- * and the window resets for the new level. */
-static uint8_t quiz_window[10];
-static uint8_t quiz_wcount = 0;   /* answers in the window, <= 10 */
-static uint8_t quiz_wcorrect = 0; /* right answers in the window */
-static uint8_t quiz_all26 = 0;    /* "ALL 26 LEARNED" already shown */
-
-static uint8_t start_level = 1;   /* level-screen selection 1..25; also the
-                                    level the "rxquiz" menu item starts at
-                                    (plain RAM, resets to 1 on power-off) */
-static uint8_t level_fresh = 0;   /* 1 on the frame after entry: shields A */
-
-/* Option grid: 2x2, letters at (6,6) (15,6) (6,11) (15,11); the
- * selection mark sits one column left of the letter. Rows 7-9 (between
- * the two option rows) hold the inverted feedback box, row 1/14/15 the
- * score and hints. */
-static const uint8_t RX_COL[4] = {6, 15, 6, 15};
-static const uint8_t RX_ROW[4] = {6, 6, 11, 11};
-
-#define RX_DRAW_ANSWER    0 /* mark: ">" on the selected option */
-#define RX_DRAW_FEEDBACK  1 /* inverted feedback box (quiz_msg) */
-
 /* Inverted (white-on-black) feedback box.
  *
  * GBDK's font system (gbdk/font.h) loads a recoloured copy of the
@@ -403,33 +265,22 @@ static const uint8_t RX_ROW[4] = {6, 6, 11, 11};
  * quiz start (quiz_start), because its slot is occupied by the splash radio
  * art until then:
  *
- *   font_init();
- *   font_color(DMG_BLACK, DMG_WHITE);   // foreground dark, background light
- *   console_font = font_load(font_ibm); // base tile 0x00: the plain font
- *   // ... boot: draw_splash() blits the radio art to base tile 0x66 ...
- *   font_color(DMG_WHITE, DMG_BLACK);   // foreground light, background dark
- *   inv_font = font_load(font_ibm);     // base tile 0x66: white on black
- *   font_set(console_font);             // normal text uses the plain font
- *
- * The first font_load after font_init() lands at base tile 0x00 (the same
- * slot the console font already occupies, so normal text is unchanged);
- * the second lands at 0x66-0xCB, replacing the splash radio's 70 tiles
- * (0x66-0xA5) — the splash is gone by the first listen quiz, so that is fine.
+ * The first font_load after font_init() lands at base tile 0x00.
+ * The second lands at 0x66-0xCB, replacing the splash radio's 70 tiles
+ * (0x66-0xA5)
  * With font_color(white, black) the
  * recoloured font's glyphs are palette index 0 (lightest) on a field of
  * index 3 (darkest) — a bit-wise invert of the plain font — and its space
  * glyph is a solid black tile. Both loads take the GBDK-2020 102-tile IBM
- * font (the count lives in the font data, so a 96-tile font from an older
- * GBDK would put the second load at 0x60 instead), leaving 0xCC-0xFF of
- * the tile space free. INV_FONT_BASE in tools/screenshot.py must track
- * this base tile.
+ * font, leaving 0xCC-0xFF of the tile space free.
+ *
+ * INV_FONT_BASE in tools/screenshot.py must track this base tile.
  *
  * draw_feedback_box() switches to inv_font and prints the line with one
  * leading and one trailing space: the space glyphs are the solid black
  * fill, so the three-row box (a space row above and below the text row)
  * reads as one black rectangle with white text, then switches back to the
- * console font. The console does the tile-map writes with its own VRAM-safe
- * timing, so no hand-written waits are needed. */
+ * console font. */
 static font_t console_font;  /* plain console font, base tile 0x00 */
 static font_t inv_font;      /* recoloured white-on-black font, base tile 0x66 */
 
@@ -441,10 +292,6 @@ static font_t inv_font;      /* recoloured white-on-black font, base tile 0x66 *
  * rows 3-4 of the 8x8 cell: the dot a 2x2 block (cols 3-4), the dash a
  * 6x2 bar (cols 1-6), so dots and dashes share one level (the splash
  * art's dial pattern uses the same idea at pixel scale).
- *
- * The font maps character c to tile base + (c - 0x20) — the mapping
- * tools/screenshot.py decodes tile rows with — so '-' is tile 0x0D and
- * '.' is 0x0E: adjacent, and one two-tile set_bkg_data() covers both.
  *
  * Tile data is the on-VRAM format (docs/pixel-verification.md): 16 bytes
  * per tile, two bytes per row — low bitplane then high — bit 7 the
@@ -520,6 +367,100 @@ static void draw_feedback_box(const char *s) {
         putchar(' ');
     font_set(console_font);
 }
+
+/* Load the inverted feedback font (white on black) on first use, not at
+ * boot: it lands at base tile 0x66 — the slot of the second font_load —
+ * which is exactly where the splash radio's tiles sit, so the radio art
+ * is replaced by the font the first time an inverted surface is set up
+ * (the first listen quiz, or entering the send screen, which both pre-load it).
+ * A second load would
+ * advance the base to 0xCC, so this must run at most once; the inv_font
+ * guard makes every later call a no-op. font_load() selects the font it
+ * loads, so restore the console font afterwards. The LCD is off while
+ * the 102 tiles are written, so no half-updated pattern. INV_FONT_BASE
+ * in tools/screenshot.py must track this base. */
+static void load_inv_font(void) {
+    if (inv_font != 0) return;
+    DISPLAY_OFF;
+    font_color(DMG_WHITE, DMG_BLACK);
+    inv_font = font_load(font_ibm);
+    patch_morse_glyphs(INV_FONT_BASE, morse_tiles_inv);
+    font_set(console_font);
+    DISPLAY_ON;
+}
+
+/* --- Listen quiz (SCREEN_RXQUIZ) -----------------------------------------
+ *
+ * A letter is picked uniformly at random from the current level's set
+ * (Koch[0..quiz_level], see the Koch block above) and its Morse code is
+ * played with play_morse()
+ * then the set's letters are drawn as the options: a 2x2 grid of the
+ * answer plus three distinct distractors for a set of 4+, or one centered
+ * row of 2 or 3 letters for the two small sets. The pool is rotated by a
+ * random offset for every size, so the answer is never in a fixed slot
+ *
+ * Controls: up/down/left/right move the selection (press edge only — no
+ * hold-repeat; one-row grids wrap left/right, up/down is ignored), A
+ * confirms the pick — and skips the feedback box (the next question
+ * starts at once), Start replays the letter (handled in main's Start
+ * block, like the reference screen), B returns to the menu (handled in
+ * main's B block).
+ *
+ * Scoring and progression: quiz_total counts every answered question
+ * ("seen"), quiz_correct the right ones; the screen shows "lv N  score
+ * C/T" and the newest letter of the set ("new X"). Each answer is pushed
+ * into the rolling 10-answer window (quiz_window, reset on level change);
+ * a correct answer with a full window and >= 9 right promotes one level
+ * (quiz_judge), which sets the feedback line to "LEVEL UP: ADD X" — or
+ * "ALL 26 LEARNED" once, when the promotion completes the alphabet. The
+ * result stays up for  in an inverted box font, reading "CORRECT",
+ * "WRONG, IT WAS X", "LEVEL UP: ADD X" or "ALL 26 LEARNED".
+ * Then the next question starts, which plays its letter at once —
+ */
+#define RX_ANSWER       0 /* state: waiting for the player's pick */
+#define RX_FEEDBACK     1 /* state: showing the feedback box */
+#define QUIZ_FEEDBACK_FRAMES 150 /* frames the feedback box stays up */
+#define QUIZ_PROMOTE    9  /* right answers in a full window to promote */
+#define QUIZ_MAX_LEVEL  25 /* the level holding all 26 letters */
+
+/* First of the two DIV_REG samples <rand.h> recommends for seeding: read
+ * when Start opens the menu, mixed with a second sample in quiz_start(). */
+static uint8_t rand_seed_hi = 0;
+
+static uint8_t quiz_level = 1;  /* Koch level 1..25 (set by quiz_start) */
+static uint8_t quiz_qsize = 2;  /* set size of the current question (the
+                                  level when it was posed) — the option
+                                  layout must not change mid-question when
+                                  a promotion raises quiz_level */
+static uint8_t quiz_total = 0;  /* questions answered (seen), all levels */
+static uint8_t quiz_correct = 0;/* right picks */
+static uint8_t quiz_answer = 0; /* A..Z index of the current letter */
+static uint8_t quiz_opts[4];    /* A..Z index of the grid options (set size) */
+static uint8_t quiz_sel = 0;    /* selected option, 0..set size-1 */
+static uint8_t quiz_fresh = 0;  /* 1 on the frame quiz_start() ran */
+static uint8_t quiz_state = RX_ANSWER;
+static uint8_t quiz_feedback = 0;/* frames of feedback left */
+static char quiz_msg[16];        /* feedback-box line of the current box */
+
+static uint8_t quiz_window[10];
+static uint8_t quiz_wcount = 0;   /* answers in the window, <= 10 */
+static uint8_t quiz_wcorrect = 0; /* right answers in the window */
+static uint8_t quiz_all26 = 0;    /* "ALL 26 LEARNED" already shown */
+
+static uint8_t start_level = 1;   /* level-screen selection 1..25; also the
+                                    level the "rxquiz" menu item starts at
+                                    (plain RAM, resets to 1 on power-off) */
+static uint8_t level_fresh = 0;   /* 1 on the frame after entry: shields A */
+
+/* Option grid: 2x2, letters at (6,6) (15,6) (6,11) (15,11); the
+ * selection mark sits one column left of the letter. Rows 7-9 (between
+ * the two option rows) hold the inverted feedback box, row 1/14/15 the
+ * score and hints. */
+static const uint8_t RX_COL[4] = {6, 15, 6, 15};
+static const uint8_t RX_ROW[4] = {6, 6, 11, 11};
+
+#define RX_DRAW_ANSWER    0 /* mark: ">" on the selected option */
+#define RX_DRAW_FEEDBACK  1 /* inverted feedback box (quiz_msg) */
 
 static void draw_quiz(uint8_t mode) {
     uint8_t size = quiz_qsize;
@@ -663,26 +604,6 @@ static void quiz_new_question(void) {
     play_morse(MORSE[quiz_answer]); /* blocking; leaves the APU off */
 }
 
-/* Load the inverted feedback font (white on black) on first use, not at
- * boot: it lands at base tile 0x66 — the slot of the second font_load —
- * which is exactly where the splash radio's tiles sit, so the radio art
- * is replaced by the font the first time an inverted surface is set up
- * (the first listen quiz, or entering the send screen, which both pre-load it).
- * A second load would
- * advance the base to 0xCC, so this must run at most once; the inv_font
- * guard makes every later call a no-op. font_load() selects the font it
- * loads, so restore the console font afterwards. The LCD is off while
- * the 102 tiles are written, so no half-updated pattern. INV_FONT_BASE
- * in tools/screenshot.py must track this base. */
-static void load_inv_font(void) {
-    if (inv_font != 0) return;
-    DISPLAY_OFF;
-    font_color(DMG_WHITE, DMG_BLACK);
-    inv_font = font_load(font_ibm);
-    patch_morse_glyphs(INV_FONT_BASE, morse_tiles_inv);
-    font_set(console_font);
-    DISPLAY_ON;
-}
 
 static void quiz_start(uint8_t level) {
     load_inv_font();
@@ -1322,10 +1243,6 @@ static void draw_level(void) {
 }
 
 void main(void) {
-    // Four-shade DMG palette: the splash radio art uses light gray
-    // (index 1) and dark gray (index 2). The console font's glyphs use
-    // only indices 0 and 3, so every text screen renders exactly as it
-    // did under the old two-color palette (index 1 was white then).
     BGP_REG = DMG_PALETTE(DMG_WHITE, DMG_LITE_GRAY, DMG_DARK_GRAY, DMG_BLACK);
 
     // Turn the LCD off so VRAM writes are deterministic. The boot ROM
@@ -1335,11 +1252,6 @@ void main(void) {
     SCX_REG = 0;
     SCY_REG = 0;
 
-    // Load the console font at base tile 0x00 (see the feedback-box
-    // comment above for the inverted font). Only the console font is
-    // loaded at boot: the second font_load would land at base tile 0x66,
-    // exactly where draw_splash() blits the radio art, so the inverted
-    // font is deferred to the first listen quiz start (quiz_start).
     font_init();
     font_color(DMG_BLACK, DMG_WHITE);
     console_font = font_load(font_ibm);
@@ -1371,10 +1283,6 @@ void main(void) {
         uint8_t pressed = (uint8_t)(j & ~jprev);
         jprev = j;
 
-        /* Splash screen: blink the "press start" prompt every 30 frames
-         * (0.5 s on, 0.5 s off); 11 spaces clear the line. The splash is
-         * one-way (Start leaves it, nothing returns to it), so no other
-         * state lives here. */
         if (screen == SCREEN_SPLASH) {
             if (++splash_blink == 30) {
                 splash_blink = 0;
@@ -1394,23 +1302,12 @@ void main(void) {
                     screen = SCREEN_MENU;
                     draw_menu(menu_sel);
                 } else if (screen == SCREEN_REF) {
-                    /* Play the Morse code of the current letter
-                     * (blocking). */
                     play_morse(MORSE[letter]);
                 } else if (screen == SCREEN_RXQUIZ) {
-                    /* Replay the current listen quiz letter (same blocking
-                     * pattern as the reference screen). Skipped while
-                     * the feedback box is up. */
                     if (quiz_state == RX_ANSWER) {
                         play_morse(MORSE[quiz_answer]);
                     }
                 } else if (screen == SCREEN_SEND) {
-                    /* Replay the last decoded letter (same blocking
-                     * pattern as the reference screen); skipped when
-                     * nothing has decoded yet. play_morse() leaves the
-                     * APU off, so drop the keyer flag and reset the
-                     * in-flight letter: the playback owns the APU, so
-                     * any element being held is discarded. */
                     if (send.last != 0xFF) {
                         play_morse(MORSE[send.last]);
                         tone_playing = 0;
@@ -1432,9 +1329,7 @@ void main(void) {
             }
         }
 
-        /* B: back from a mode to the menu. The splash screen is the
-         * welcome/launch screen, so B does nothing on the menu.
-         * Debounced like Start. */
+        /* B: back from a mode to the menu. Debounced like Start. */
         if (j & J_B) {
             if ((pressed & J_B) && b_quiet >= KEY_DEBOUNCE) {
                 if (screen == SCREEN_SEND || screen == SCREEN_TXQUIZ) {
@@ -1475,9 +1370,6 @@ void main(void) {
                     draw_alphabet(letter);
                 } else if (menu_sel == 1) {
                     screen = SCREEN_RXQUIZ;
-                    /* Starts at the level-screen selection (default 1) and
-                     * plays the first letter (blocking), like the
-                     * reference screen's Start. */
                     quiz_start(start_level);
                 } else if (menu_sel == 2) {
                     screen = SCREEN_LEVEL;
@@ -1488,8 +1380,6 @@ void main(void) {
                     send_start();
                 } else {
                     screen = SCREEN_TXQUIZ;
-                    /* Starts at the level-screen selection (default 1),
-                     * as the listen quiz does. */
                     tx_start(start_level);
                 }
             }
