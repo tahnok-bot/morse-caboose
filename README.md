@@ -20,18 +20,6 @@ between characters.
  - smoke-tested with [mGBA headless](https://mgba.io/) natively
  - playable in the browser via [mGBA WASM](https://github.com/thenick775/mgba/tree/feature/wasm).
 
-## Navigation
-
-Start opens a menu listing the five screens:
-
- 1. `ref` (A..Z Morse reference)
- 2. `rxquiz` (the listen quiz: plays a random letter's
-Morse code and you pick it from on-screen letters; levels grow the letter
-set one Koch letter at a time, K M first, X last)
- 3. `level` (choose the level the listen quiz starts at, with the level's letter set shown),
- 4. `send` (tap Morse on `A` and the ROM decodes your taps into letters live)
- 5. `txquiz` (the send quiz, the inverse of the listen quiz
-
 ## Development Quick start
 
 - **GBDK-2020 4.5.0** at `~/gbdk-2020` (override with `GBDK_ROOT=/path`)
