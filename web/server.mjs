@@ -95,6 +95,4 @@ const server = createServer(async (req, res) => {
 
 server.listen(port, () => {
   console.log(`morse caboose web emulator: http://localhost:${port}`);
-  console.log('  ROM:  /morse-caboose.gb   (build with "make" first)');
-  console.log('  Note: needs COOP/COEP — open this origin, not a file:// URL');
 });
