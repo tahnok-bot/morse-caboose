@@ -6,28 +6,28 @@
 
 ```sh
 make sync                        # one-time: PyBoy + Pillow via uv (uv.lock)
-uv run python tools/screenshot.py           # build/morseboy1.gb -> screenshots/morseboy1_*.png
+uv run python tools/screenshot.py           # build/morse-caboose.gb -> screenshots/morse-caboose_*.png
 ```
 
 | File | Shows |
 | --- | --- |
-| `morseboy1_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `morseboy1` at row 10 and `press start` at row 12 |
-| `morseboy1_menu.png` | main menu (`ref` / `rxquiz` / `level` / `send` / `txquiz`), selection on `ref` |
-| `morseboy1_quiz_l1.png` | level-1 quiz: `lv 1  score 0/0`, `new KM`, the K/M options in one centered row |
-| `morseboy1_quiz_correct.png` | right answer: inverted `CORRECT` box |
-| `morseboy1_quiz_wrong.png` | wrong answer: inverted `WRONG, IT WAS X` box |
-| `morseboy1_quiz_levelup.png` | promotion: inverted `LEVEL UP: ADD X` box (9 of 10 right in the rolling window) |
-| `morseboy1_quiz_l2.png` | level-2 quiz after promotion: three options in one centered row |
-| `morseboy1_quiz_l4.png` | level-4 quiz: `new U`, four options in the 2x2 grid |
-| `morseboy1_level_12.png` | level screen at `lv 12`: header, centered level, the 13-letter set wrapped from row 7 |
-| `morseboy1_quiz_all26.png` | promotion into level 25 (last letter X): inverted `ALL 26 LEARNED` box |
-| `morseboy1_ref_a.png` | reference screen, letter A with its Morse code |
-| `morseboy1_send_sos.png` | send screen after keying `SOS` on A: the decoded letter `S` with its code `. . .` centred, and the received line `SOS` |
-| `morseboy1_menu_txquiz.png` | main menu with the `txquiz` item selected |
-| `morseboy1_txquiz_prompt.png` | send quiz prompt: `lv N  score 0/0`, `new X`, the target letter centred on row 4, and no Morse or feedback box |
-| `morseboy1_txquiz_keying.png` | send quiz mid-letter: the first element of the shown letter keyed, shown only as a dot/dash on row 5 — no decoded-letter preview (row 7 empty) |
-| `morseboy1_txquiz_correct.png` | send quiz after keying the shown letter: inverted `CORRECT` box |
-| `morseboy1_txquiz_wrong.png` | send quiz after keying a different letter from the set: inverted `WRONG, SENT X` box |
+| `morse-caboose_welcome.png` | splash launch screen: the pixel-art radio (10x7 tiles at tile base 0x66, tile map at (5,2); art from `assets/splash_radio.png`) with `morse caboose` at row 10 and `press start` at row 12 |
+| `morse-caboose_menu.png` | main menu (`ref` / `rxquiz` / `level` / `send` / `txquiz`), selection on `ref` |
+| `morse-caboose_quiz_l1.png` | level-1 quiz: `lv 1  score 0/0`, `new KM`, the K/M options in one centered row |
+| `morse-caboose_quiz_correct.png` | right answer: inverted `CORRECT` box |
+| `morse-caboose_quiz_wrong.png` | wrong answer: inverted `WRONG, IT WAS X` box |
+| `morse-caboose_quiz_levelup.png` | promotion: inverted `LEVEL UP: ADD X` box (9 of 10 right in the rolling window) |
+| `morse-caboose_quiz_l2.png` | level-2 quiz after promotion: three options in one centered row |
+| `morse-caboose_quiz_l4.png` | level-4 quiz: `new U`, four options in the 2x2 grid |
+| `morse-caboose_level_12.png` | level screen at `lv 12`: header, centered level, the 13-letter set wrapped from row 7 |
+| `morse-caboose_quiz_all26.png` | promotion into level 25 (last letter X): inverted `ALL 26 LEARNED` box |
+| `morse-caboose_ref_a.png` | reference screen, letter A with its Morse code |
+| `morse-caboose_send_sos.png` | send screen after keying `SOS` on A: the decoded letter `S` with its code `. . .` centred, and the received line `SOS` |
+| `morse-caboose_menu_txquiz.png` | main menu with the `txquiz` item selected |
+| `morse-caboose_txquiz_prompt.png` | send quiz prompt: `lv N  score 0/0`, `new X`, the target letter centred on row 4, and no Morse or feedback box |
+| `morse-caboose_txquiz_keying.png` | send quiz mid-letter: the first element of the shown letter keyed, shown only as a dot/dash on row 5 — no decoded-letter preview (row 7 empty) |
+| `morse-caboose_txquiz_correct.png` | send quiz after keying the shown letter: inverted `CORRECT` box |
+| `morse-caboose_txquiz_wrong.png` | send quiz after keying a different letter from the set: inverted `WRONG, SENT X` box |
 
 The script drives a scripted answer sequence (all right except one, then
 right again until a promotion, navigation through the level screen, and a

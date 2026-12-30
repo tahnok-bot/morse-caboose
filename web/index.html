@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>morseboy1 — mGBA web emulator</title>
+  <title>morse caboose — mGBA web emulator</title>
   <style>
     :root { color-scheme: dark; }
     body {
@@ -126,7 +126,7 @@
   </style>
 </head>
 <body>
-  <h1>MORSEBOY1</h1>
+  <h1>MORSE CABOOSE</h1>
   <div id="frame"><canvas id="canvas" width="160" height="144"></canvas></div>
   <div id="status">loading emulator core…</div>
 
@@ -175,24 +175,24 @@
       // made every reload "resume" instead of restart. This ROM keeps no
       // saves of its own, so disable the feature and clear stale state.
       Module.setCoreSettings({ autoSaveStateEnable: false, restoreAutoSaveStateOnLoad: false });
-      try { Module.FS.unlink('/autosave/morseboy1_auto.ss'); } catch { /* first run */ }
+      try { Module.FS.unlink('/autosave/morse-caboose_auto.ss'); } catch { /* first run */ }
 
       const version = `${Module.version.projectName} ${Module.version.projectVersion}`;
       console.log('core:', version);
 
       // Put the ROM inside the emulator's virtual filesystem.
       say('fetching ROM…');
-      const res = await fetch('/morseboy1.gb');
+      const res = await fetch('/morse-caboose.gb');
       if (!res.ok) throw new Error(`ROM fetch failed (${res.status}) — run "make" first`);
       const rom = new Uint8Array(await res.arrayBuffer());
-      const romPath = '/data/games/morseboy1.gb';
+      const romPath = '/data/games/morse-caboose.gb';
       Module.FS.mkdirTree('/data/games');
       Module.FS.writeFile(romPath, rom);
 
       say('booting…');
       const ok = Module.loadGame(romPath);
       if (!ok) throw new Error('loadGame failed');
-      const runningMsg = `running on ${version} — morseboy1`;
+      const runningMsg = `running on ${version} — morse caboose`;
       say(runningMsg);
 
       // Pause is a toggle (P / pill). Pause used to have no resume —

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// morseboy1 — tiny zero-dependency dev server for the mGBA WASM emulator.
+// morse caboose — tiny zero-dependency dev server for the mGBA WASM emulator.
 //
 // Serves web/index.html, the mgba-wasm runtime (js + wasm), and the freshly
 // built ROM. All responses carry COOP/COEP headers because mGBA-wasm uses
@@ -38,7 +38,7 @@ const ROUTES = {
   '/mgba.js': 'node_modules/@thenick775/mgba-wasm/dist/mgba.js',
   '/mgba.wasm': 'node_modules/@thenick775/mgba-wasm/dist/mgba.wasm',
   '/mgba.wasm.map': 'node_modules/@thenick775/mgba-wasm/dist/mgba.wasm.map',
-  '/morseboy1.gb': 'build/morseboy1.gb',
+  '/morse-caboose.gb': 'build/morse-caboose.gb',
 };
 
 const server = createServer(async (req, res) => {
@@ -94,7 +94,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`morseboy1 web emulator: http://localhost:${port}`);
-  console.log('  ROM:  /morseboy1.gb   (build with "make" first)');
+  console.log(`morse caboose web emulator: http://localhost:${port}`);
+  console.log('  ROM:  /morse-caboose.gb   (build with "make" first)');
   console.log('  Note: needs COOP/COEP — open this origin, not a file:// URL');
 });

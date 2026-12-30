@@ -1,4 +1,4 @@
-# morseboy1 — technical docs
+# Morse caboose — technical docs
 
 The [README](../README.md) covers the quick start, screens and controls.
 This folder holds the deeper details.

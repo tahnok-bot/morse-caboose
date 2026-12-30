@@ -8,7 +8,9 @@ but leaves the title empty and stores the global checksum big-endian,
 which is not what standard tooling (rgbfix) expects. This patches:
 
   * Nintendo logo at 0x104..0x133 (48 bytes, idempotent)
-  * title (11 chars, null-padded) at 0x134..0x142
+  * title (up to 15 chars, null-padded) at 0x134..0x142 — the DMG
+    title region; 0x13F-0x142 is the manufacturer code on newer
+    cartridges, which this DMG-only ROM does not use
   * CGB flag 0x00 at 0x143 (DMG-only)
   * header checksum at 0x14D   (rgbfix formula: -sum(0x134..0x14C) - 25)
   * global checksum at 0x14E..0x14F (little-endian, whole image except
@@ -23,8 +25,8 @@ Usage:
 import sys
 from pathlib import Path
 
-ROM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
-TITLE = (sys.argv[2] if len(sys.argv) > 2 else "morseboy1").encode("ascii")[:11]
+ROM = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
+TITLE = (sys.argv[2] if len(sys.argv) > 2 else "MORSE CABOOSE").encode("ascii")[:15]
 
 # 48-byte Nintendo logo, byte-identical to the one rgbfix writes
 # (rgbds src/fix/main.cpp nintendoLogo[]).

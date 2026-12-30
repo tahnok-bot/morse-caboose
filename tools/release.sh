@@ -5,7 +5,7 @@
 # Usage: tools/release.sh [tag] [release name]
 #
 #   tag           tag for the release; default g<short-sha> (e.g. g0a98d63)
-#   release name  display name; default "morseboy1 <tag>"
+#   release name  display name; default "morse caboose <tag>"
 #
 # Env:
 #   GITEA_URL     Gitea base URL   (default http://10.66.0.1:3000)
@@ -18,7 +18,7 @@
 #   1. builds the ROM with `make` (so the artifact matches this tree)
 #   2. POSTs a release tagged at HEAD to the Gitea API
 #      (if a release with that tag already exists, it is reused)
-#   3. uploads build/morseboy1.gb as the asset morseboy1-<short>.gb
+#   3. uploads build/morse-caboose.gb as the asset morse-caboose-<short>.gb
 
 set -eu
 
@@ -40,14 +40,14 @@ command -v jq >/dev/null || { echo "error: jq is required" >&2; exit 1; }
 # --- 1. build the ROM for this tree -----------------------------------------
 cd "$(dirname "$0")/.."
 make rom >/dev/null
-ROM=build/morseboy1.gb
+ROM=build/morse-caboose.gb
 [ -f "$ROM" ] || { echo "error: $ROM not found after make" >&2; exit 1; }
 
 SHA=$(git rev-parse HEAD)
 SHORT=$(git rev-parse --short HEAD)
 TAG=${1:-g$SHORT}
-NAME=${2:-morseboy1 $TAG}
-BODY="morseboy1 ROM for ${SHA} (DMG-only, 32 KB).
+NAME=${2:-morse caboose $TAG}
+BODY="morse caboose ROM for ${SHA} (DMG-only, 32 KB).
 
 Built from \`src/main.c\` with GBDK-2020; smoke-tested with mGBA headless.
 Run \`make check\` before building your own copy."
@@ -79,7 +79,7 @@ else
 fi
 
 # --- 3. upload the ROM asset ------------------------------------------------
-ASSET="morseboy1-$SHORT.gb"
+ASSET="morse-caboose-$SHORT.gb"
 code=$(curl -s -o "$resp" -w '%{http_code}' -X POST -H "$AUTH" \
     -F "attachment=@$ROM;filename=$ASSET;type=application/octet-stream" \
     "$API/releases/$ID/assets")

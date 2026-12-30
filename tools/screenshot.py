@@ -7,8 +7,8 @@ screen, driving the real UI with joypad input.
 Usage:
   uv run python tools/screenshot.py [rom.gb] [out_dir]
 
-Defaults: build/morseboy1.gb -> screenshots/
-Outputs (names prefixed with the ROM stem, e.g. morseboy1):
+Defaults: build/morse-caboose.gb -> screenshots/
+Outputs (names prefixed with the ROM stem, e.g. morse-caboose):
   _welcome.png       splash launch screen (pixel-art radio + title), as
                      drawn by the ROM at start
   _menu.png          main menu (Start from welcome), items ref/rxquiz/level/send/txquiz
@@ -88,7 +88,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pyboy
 from morse_gen import to_pyboy_events
 
-ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 OUT_DIR = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("screenshots")
 STEM = ROM_PATH.stem
 
@@ -100,8 +100,8 @@ PLAYBACK_FRAMES = 100  # safe upper bound for play_morse() (worst case 84)
 # Splash screen, as drawn by the ROM at start (draw_splash() in
 # src/main.c; must stay in sync). The radio art (10x7 tiles) is blitted
 # to tile base 0x66 and its tile map written at tile-map (5,2); the
-# title "morseboy1" sits on row 10, its first glyph 'm' being tile
-# 0x4D in the console font (base 0x00: 'm' - 0x20).
+# title "morse caboose" starts on row 10 at column 3, its first glyph
+# 'm' being tile 0x4D in the console font (base 0x00: 'm' - 0x20).
 SPLASH_TILEMAP = 0x9800
 SPLASH_TILE_BASE = 0x66
 SPLASH_TITLE_TILE = 0x4D  # 'm' in the console font
@@ -198,11 +198,11 @@ def save(name):
 def welcome_drawn():
     """The splash is up once the ROM has blitted the radio: the tile-map
     entry at (5,2) is the radio's first tile (0x66) and the title's 'm'
-    (0x4D) sits at (5,10). Neither byte value can be left behind by the
+    (0x4D) sits at (3,10). Neither byte value can be left behind by the
     boot ROM's logo animation."""
     tm = SPLASH_TILEMAP
     return (mem[tm + 2 * 32 + 5] == SPLASH_TILE_BASE
-            and mem[tm + 10 * 32 + 5] == SPLASH_TITLE_TILE)
+            and mem[tm + 10 * 32 + 3] == SPLASH_TITLE_TILE)
 
 
 def decode_feedback():

@@ -13,7 +13,7 @@ because mGBA-wasm calls `new WebAssembly.Memory({ shared: true })` (Web
 Threads), which only exists on *cross-origin isolated* pages. Without those
 two headers the emulator throws on startup — `file://`, `python -m
 http.server`, and any header-less static host all fail this way. The page
-itself fetches `/morseboy1.gb`, writes it to the emulator's virtual FS at
+itself fetches `/morse-caboose.gb`, writes it to the emulator's virtual FS at
 `/data/games/`, and calls `loadGame()`.
 
 ## Local development

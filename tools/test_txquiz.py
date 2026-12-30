@@ -38,7 +38,7 @@ import pyboy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from morse_gen import to_pyboy_events
 
-ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morseboy1.gb")
+ROM_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("build/morse-caboose.gb")
 
 # DMG shade order, matching the ROM's BGP mapping (kept consistent with
 # test_sound.py / screenshot.py).

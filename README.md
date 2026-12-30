@@ -1,4 +1,4 @@
-# morseboy1
+# Morse caboose
 
 A tiny **Game Boy (DMG)** starter project: single-bank 32 KB ROM, written in
 **C** with [GBDK-2020](https://github.com/gbdk-2020/gbdk-2020) (v4.5.0),
@@ -8,7 +8,7 @@ browser via [mGBA WASM](https://github.com/thenick775/mgba/tree/feature/wasm).
 The ROM targets DMG only (CGB flag `$00` in the header, no CGB/palette code).
 The start screen is a pixel-art vintage radio — the program's namesake, with
 the SOS pattern drawn as dots-and-dashes on its frequency dial — above the
-`morseboy1` title and a blinking `press start` prompt. The art is generated
+`morse caboose` title and a blinking `press start` prompt. The art is generated
 by `tools/make_splash_art.py` (→ `assets/splash_radio.png`) and converted to
 tiles by GBDK's `png2asset` at build time. The sounds are the Morse
 playback of letters (the listen quiz's letter plays, and the reference screen's
@@ -43,10 +43,10 @@ Prereqs (all installed on this machine):
 - Python 3 via `uv` for pixel checks: `make sync` (installs PyBoy + Pillow, lockfile in `uv.lock`)
 
 ```sh
-make            # build -> build/morseboy1.gb
+make            # build -> build/morse-caboose.gb
 make test       # run the ROM 2 s in mGBA headless (exit 124 = ran fine)
 make check      # header assertion + smoke test + shell/js checks
-make screenshot # PyBoy headless pixel capture -> screenshots/morseboy1_*.png
+make screenshot # PyBoy headless pixel capture -> screenshots/morse-caboose_*.png
 make web        # build + serve the mGBA WASM web emulator on :8080
 make clean      # remove build/
 ```
@@ -58,7 +58,7 @@ Keys: `Z`/`X` = B/A, `Enter` = Start, `Shift` = Select, arrows = d-pad, `P` = pa
 
 | Screen | Shows | Keys |
 | --- | --- | --- |
-| Start | pixel-art radio (SOS as dots-and-dashes on its dial) with `morseboy1` below and a blinking `press start` | `Start` → menu |
+| Start | pixel-art radio (SOS as dots-and-dashes on its dial) with `morse caboose` below and a blinking `press start` | `Start` → menu |
 | Menu | list of `ref` / `rxquiz` / `level` / `send` / `txquiz`; `>` marks the selection (starts on `ref`) | `Up`/`Down` move, `A` opens the selected mode, `B` does nothing (the welcome screen is one-way) |
 | Reference | one letter A..Z with its Morse code, `n/26` counter | `Left`/`Right` cycle (hold to repeat), `B` → menu |
 | Listen quiz | `lv N  score C/T` (correct/seen, all levels), `new X` (the level's newest letter), a 2x2 grid of four letters for set ≥ 4, one centered row for set 2–3, `>` marks the selection | on entry and after each answer a random letter's Morse code is played; `Left`/`Right`/`Up`/`Down` move the selection, `A` answers, `Start` replays the current letter, `B` → menu |
@@ -101,11 +101,11 @@ src/main.c            the whole ROM (palette, font init, text, vsync loop)
 tools/mgba-headless   prebuilt mGBA headless smoke-test binary
 tools/fix_header.py   post-link DMG header completion (logo/title/checksums)
 tools/check_header.py strict DMG header validation (make check)
-tools/screenshot.py   headless PyBoy pixel capture -> screenshots/morseboy1_*.png
+tools/screenshot.py   headless PyBoy pixel capture -> screenshots/morse-caboose_*.png
 tools/test_sound.py   headless PyBoy audio check (silence/tone/frequency)
 web/server.mjs        zero-dep dev server (COOP/COEP for mGBA-wasm threads)
 web/index.html        browser UI wrapping the mGBA WASM core
-build/                build/morseboy1.gb   (final 32 KB ROM)
+build/                build/morse-caboose.gb   (final 32 KB ROM)
 ```
 
 ## Documentation
