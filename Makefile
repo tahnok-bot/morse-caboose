@@ -11,11 +11,7 @@
 # GBDK is installed at ~/gbdk-2020 by default; override with GBDK_ROOT=...
 
 NAME      := morse-caboose
-# ROM header title — the game's name. The DMG title field (0x134-0x142)
-# holds up to 15 chars; the 11-char limit only applies where the
-# manufacturer code overlaps (newer cartridges), which this DMG-only
-# ROM does not use.
-GAME_TITLE := MORSE CABOOSE
+GAME_TITLE := MORSECABOOSE
 BUILD     := build
 ROM       := $(BUILD)/$(NAME).gb
 TOOLS     := tools
@@ -28,7 +24,7 @@ MGBA      := $(TOOLS)/mgba-headless
 CSOURCES  := src/main.c
 
 # Explicit platform selection
-LCCFLAGS  := -msm83:gb -Wm-yn"MORSECABOOSE"
+LCCFLAGS  := -msm83:gb -Wm-yn"$(GAME_TITLE)"
 
 .PHONY: all rom test check check-header check-shell check-js web screenshot tiles clean morse-play check-morse check-txquiz
 
