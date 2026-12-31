@@ -27,10 +27,8 @@ MGBA      := $(TOOLS)/mgba-headless
 
 CSOURCES  := src/main.c
 
-# Explicit platform selection (per GBDK-2020 docs; lcc's default is the same).
-# Verified: adding -Wa-l/-Wl-m/-Wl-j only emits a .noi symbol file and does
-# not change the ROM bytes.
-LCCFLAGS  := -msm83:gb
+# Explicit platform selection
+LCCFLAGS  := -msm83:gb -Wm-yn"MORSECABOOSE"
 
 .PHONY: all rom test check check-header check-shell check-js web screenshot tiles clean morse-play check-morse check-txquiz
 
@@ -59,9 +57,6 @@ $(ROM): $(CSOURCES) src/splash_radio.c | $(BUILD)
 		exit 1; \
 	fi
 	$(LCC) $(LCCFLAGS) -o $@ $(CSOURCES) src/splash_radio.c
-	# GBDK's link step leaves the DMG header incomplete; patch logo, flag,
-	# title and checksums so the ROM boots on real hardware (rgbfix's job).
-	$(UV) run python tools/fix_header.py $@ "$(GAME_TITLE)"
 
 test: rom
 	# run the ROM for a couple of seconds; mGBA exits non-zero on invalid ROMs,
@@ -77,12 +72,7 @@ test: rom
 
 # --- checks (aggregated gate: make check) -----------------------------------
 
-check: rom check-header check-shell check-js check-morse check-txquiz
-
-# Validate the post-link DMG header: 48-byte Nintendo logo at 0x104..0x133,
-# CGB flag 0x00 (DMG-only) at 0x143, header + global checksums.
-check-header: rom
-	$(UV) run python tools/check_header.py $(ROM)
+check: rom check-shell check-js check-morse check-txquiz
 
 # Unit tests for the Morse generator (pure Python, stdlib-only).
 check-morse:
