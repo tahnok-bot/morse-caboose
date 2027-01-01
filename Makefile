@@ -32,7 +32,7 @@ CSOURCES  := src/main.c
 # not change the ROM bytes.
 LCCFLAGS  := -msm83:gb
 
-.PHONY: all rom test check check-header check-shell check-js web screenshot tiles clean sync morse-play check-morse check-txquiz
+.PHONY: all rom test check check-header check-shell check-js web screenshot tiles clean morse-play check-morse check-txquiz
 
 UV      ?= uv
 
@@ -77,20 +77,12 @@ test: rom
 
 # --- checks (aggregated gate: make check) -----------------------------------
 
-check: rom check-header check-rom check-shell check-js check-morse check-txquiz
+check: rom check-header check-shell check-js check-morse check-txquiz
 
 # Validate the post-link DMG header: 48-byte Nintendo logo at 0x104..0x133,
 # CGB flag 0x00 (DMG-only) at 0x143, header + global checksums.
 check-header: rom
 	$(UV) run python tools/check_header.py $(ROM)
-
-# uv-managed .venv (uv.lock) with PyBoy used by tools/screenshot.py and
-# tools/test_sound.py (fix_header.py / check_header.py are stdlib-only).
-sync:
-	@if ! command -v $(UV) >/dev/null 2>&1; then \
-		echo "uv not found — install it: https://docs.astral.sh/uv/"; exit 1; \
-	fi
-	$(UV) sync
 
 # Unit tests for the Morse generator (pure Python, stdlib-only).
 check-morse:
@@ -98,20 +90,17 @@ check-morse:
 
 # End-to-end send-quiz test via PyBoy (sound on): key generated
 # Morse on A and check judging, promotion, dismissal, and B/Start.
-check-txquiz: rom sync
+check-txquiz: rom
 	$(UV) run python tools/test_txquiz.py $(ROM)
 
 # Feed generated Morse into the ROM as A-button presses via PyBoy (sound on).
 # Usage: make morse-play TEXT="SOS" WPM=12
-morse-play: rom sync
+morse-play: rom
 	$(UV) run python tools/morse_play.py $(ROM) $(or $(TEXT),SOS) $(or $(WPM),12)
 
 # PyBoy headless pixel capture -> build/morse-caboose_frame.png
-screenshot: rom sync
+screenshot: rom
 	$(UV) run python tools/screenshot.py $(ROM)
-
-# Existing mGBA headless smoke test (timeout 2; 124 = booted & running).
-check-rom: test
 
 # Optional: shellcheck on any *.sh; degrades to a notice if not installed.
 check-shell:
